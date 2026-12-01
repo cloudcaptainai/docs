@@ -100,13 +100,22 @@ To use a built-in trait, reference its key in the paywall editor the same way yo
 | --- | --- | --- |
 | `hlm_hasActiveAppStoreSubscription` | Boolean | `true` when the user has an active auto-renewable App Store subscription. |
 | `hlm_activeAppStoreProductIds` | Array of strings | App Store product IDs of the user's active purchases, including non-consumables and active subscriptions. |
-| `hlm_hasActivePaddleSubscription` | Boolean | `true` when the user has an active Paddle subscription. Only included when Paddle is set up. |
-| `hlm_activePaddleProductIds` | Array of strings | Active Paddle purchases, each in `productId:priceId` format. Only included when Paddle is set up. |
+| `hlm_hasActivePaddleSubscription` | Boolean | `true` when the user has an active Paddle subscription. |
+| `hlm_activePaddleProductIds` | Array of strings | The user's active Paddle purchases. Each ID is in `productId:priceId` format, or `productId` when there's no price ID. |
+| `hlm_hasActiveStripeSubscription` | Boolean | `true` when the user has an active Stripe subscription. |
+| `hlm_activeStripeProductIds` | Array of strings | The user's active Stripe purchases. Each ID is in `productId:priceId` format, or `productId` when there's no price ID. |
 
-The SDK reads these values from the entitlements it has already cached, so they don't add network requests or delay the paywall. Before StoreKit finishes loading on a new launch, the App Store values come from the entitlements saved during the previous session.
+The App Store traits are always included. The SDK reads them from the entitlements it has already cached, so they don't add network requests or delay the paywall. Before StoreKit finishes loading on a new launch, the App Store values come from the entitlements saved during the previous session.
+
+The Paddle and Stripe traits are included only when both of these are true:
+
+- Web checkout is set up for that provider. Your app enables it with `enableExternalWebCheckout` before `initialize`, or the device already has a saved customer ID for that provider.
+- The SDK knows the user's entitlements for that provider. They come from a lookup in this session or from the entitlements saved during an earlier session.
+
+Until then, the SDK leaves these keys out instead of sending `false` or an empty list. A paywall keeps the traits it opened with for the rest of its session. Leaving the keys out stops a paywall that opens before the lookup finishes from showing a subscriber as unsubscribed. Give each of these traits a default in the paywall editor for when the key is missing.
 
 If a user trait or `customPaywallTraits` uses the same key as a built-in trait, the paywall sees your value instead of the built-in one.
 
 <Note>
-  Built-in traits are available in the iOS SDK only.
+  Built-in traits are available in the iOS SDK only, starting with version 4.14.0.
 </Note>

@@ -7,19 +7,38 @@ Here are our tips for rolling out Helium smoothly. Start small, make sure the ba
 
 ## Set up the rollout
 
-Use your existing feature flag or experimentation tool to split users between your current paywall and Helium. PostHog, Statsig, Firebase Remote Config, LaunchDarkly, or your own feature flag system all work.
+Run the rollout as a Helium experiment with a **No paywall** arm. Users in the No paywall arm are not shown a Helium paywall, so your app keeps its current experience for them, such as your existing paywall. Users in the other arm see the Helium paywall. Helium measures both arms with the same metrics, so you can compare them directly in the dashboard.
 
-For an A/A comparison, keep the paywall design, products, targeting, and purchase behavior as similar as possible between the two groups.
+To set it up:
+
+1. Create an experiment on the trigger where your current paywall appears.
+2. Click **Add No paywall arm** and keep it as the **Control**.
+3. Add your Helium paywall as the **Treatment**.
+4. Set the traffic split, for example 95% No paywall and 5% Helium.
+
+When the SDK skips the paywall for a user in the No paywall arm, your app is notified the same way as any other time a paywall is not shown. Show your current paywall at that point.
+
+For an A/A comparison, keep the paywall design, products, targeting, and purchase behavior as similar as possible between the two arms.
+
+<Note>
+  No paywall arms require Helium iOS SDK 4.17.0+ or Android SDK 4.9.0+. On React Native, Expo, or Flutter, use a release built on those versions. Users on older versions skip the experiment and see whatever your next targeting rule shows.
+</Note>
+
+<Note>
+  Users are counted in the experiment when your app calls `presentPaywall` and Helium decides whether to show the paywall. Embedded paywalls are not counted in either arm, so run the comparison on a trigger that uses `presentPaywall`.
+</Note>
 
 <Tip>
-  Initialize Helium at app launch for all users. Use the feature flag to decide whether a user sees the current experience or Helium.
+  Initialize Helium at app launch for all users, including users who will end up in the No paywall arm.
 </Tip>
+
+You can also split users with your existing feature flag or experimentation tool, such as PostHog, Statsig, Firebase Remote Config, or LaunchDarkly. In that case, Helium only sees the users in the Helium group, so you will need to compare the two groups in your own analytics.
 
 ## Start small
 
-First, test with internal or allowlisted users. Confirm the paywall opens and dismisses correctly, the right products appear, purchases work, and analytics are flowing.
+First, test with internal or allowlisted users. Confirm the paywall opens and dismisses correctly, the right products appear, purchases work, and analytics are flowing. Also confirm that users in the No paywall arm see your current paywall.
 
-Then roll Helium out to a small percentage of users, usually around 5%, for 24-48 hours. This is mostly a check that everything works in production.
+Then send a small percentage of users to the Helium arm, usually around 5%, for 24-48 hours. This is mostly a check that everything works in production.
 
 ## Validate the data
 
@@ -28,14 +47,15 @@ At this stage, make sure:
 - Data is showing up in Helium
 - Paywall views and conversions are being recorded
 - Analytics are flowing for each paywall and trigger
+- Users are being counted in both experiment arms
 - Error logs do not show any new problems
 
 This step is about confirming the data is working, not comparing aggregate performance yet.
 
 ## Ramp up
 
-Once everything looks healthy, you can roll Helium out to everyone.
+Once everything looks healthy, increase the Helium arm's share of traffic. You can change the split while the experiment is running.
 
-If you want to confirm conversion is maintained first, move to a 50/50 split between your current experience and Helium. At that point, loosely compare the users in each rollout group, paywall views, and paywall conversion rate.
+If you want to confirm conversion is maintained first, move to a 50/50 split. Compare the two arms in the experiment's **All Sources** metrics, which include purchases made through your current paywall as well as Helium's. Paywall-only metrics, such as paywall views, show as N/A for the No paywall arm.
 
-Run it long enough to get a useful amount of conversion data for your traffic level, then complete the rollout.
+Run it long enough to get a useful amount of conversion data for your traffic level. Then stop the experiment and choose the Helium paywall as the winner to complete the rollout.

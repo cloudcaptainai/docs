@@ -177,7 +177,11 @@ This page acts as a reference to what events are available in Helium, and when e
 
 | Event Name        | Description                                                   | Parameters                                                                                                                                                              |
 | ----------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **userAllocated** | Fires once per user upon the first experimental paywall open. | `type` (String) - "userAllocated"<br />`experimentInfo` (Object) - Complete experiment allocation data (see below)<br />`timestamp` (Number) - When allocation occurred |
+| **userAllocated** | Fires when a user is first assigned to an experiment variant, and again if that assignment changes. For most experiments, this happens on the first experimental paywall open. | `type` (String) - "userAllocated"<br />`experimentInfo` (Object) - Complete experiment allocation data (see below)<br />`timestamp` (Number) - When allocation occurred |
+
+<Note>
+  On iOS, an experiment with a "No paywall" variant assigns users when `presentPaywall` decides whether to show a paywall, not when a paywall opens. `userAllocated` fires for users in both variants, including users who don't see a paywall, such as when `dontShowIfAlreadyEntitled` skips it. In these experiments, `userAllocated` arrives before `paywallOpen` and has no paywall session ID. Embedded paywall views, `upsellViewForTrigger`, and second try paywalls don't assign users to these experiments.
+</Note>
 
 ### Accessing ExperimentInfo from Events
 
@@ -226,7 +230,7 @@ func enrolledExperiments() -> [ExperimentInfo]?
 
 ### ExperimentInfo Structure
 
-The `experimentInfo` object in the `userAllocated` event contains experiment allocation data. This event fires once per session when a user is assigned to an experiment variant, which happens on the **first** trigger the user sees.
+The `experimentInfo` object in the `userAllocated` event contains experiment allocation data.
 
 #### Core Fields
 

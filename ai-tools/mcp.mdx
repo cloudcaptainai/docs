@@ -388,9 +388,9 @@ Once all steps validate, Helium creates **Version 1** and returns a direct link 
 
 Edits happen inside a server-backed edit session so your published paywall is untouched while you iterate:
 
-1. **Open an edit session**: your AI tool loads the paywall's `App.tsx`, `localizations.ts`, version settings, and product summary.
+1. **Open an edit session**: your AI tool loads the paywall's `App.tsx`, `localizations.ts`, `paywallConfig.tsx`, version settings, and product summary (and can also read `products.tsx` and `formattedProducts.tsx` when requested).
 2. **Make changes**: apply targeted edits to `App.tsx` or `localizations.ts`, update version settings (such as scrolling, loading background, second-try, or web paywall links), change attached Product Buckets or default products, or upload images, SVGs, Lottie JSON, and videos as assets.
-3. **Preview**: build and render a live preview URL and screenshot of your unsaved edits, catching any build or runtime errors before saving.
+3. **Preview**: build and render a live preview URL and screenshot of your unsaved edits, surfacing compilation errors and runtime page errors before saving.
 4. **Save draft**: save the session as a new draft version in the paywall's version history. Review and publish it from the Helium dashboard when ready.
 
 ### Example prompts
@@ -402,7 +402,7 @@ Edits happen inside a server-backed edit session so your published paywall is un
 
 ### What stays in the dashboard
 
-Publishing versions, rolling back, archiving or deleting paywalls, and managing workflows, triggers, targeting rules, experiments, and Product Buckets stay in the Helium dashboard.
+Publishing versions, rolling back, archiving or deleting paywalls, managing workflows, triggers, targeting rules, and experiments, and creating and editing Product Buckets stay in the Helium dashboard.
 
 ## Permissions
 
@@ -416,7 +416,7 @@ During sign-in your client asks for these permissions. Each one unlocks the tool
 | `workflows:read` | Workflows, triggers and targeting |
 | `experiments:read` | Experiments and their variants |
 
-Metrics and documentation tools are available to every connection. Existing connections without `paywalls:write` continue to work for all read tools until you reconnect. Everything is scoped to the organization you picked at sign-in. To switch organizations, disconnect the server in your client and connect again.
+Metrics and documentation tools are available to every connection (Data Access tools also need Data Access enabled for your organization). Existing connections without `paywalls:write` keep working for all read tools; reconnect to add `paywalls:write`. Everything is scoped to the organization you picked at sign-in. To switch organizations, disconnect the server in your client and connect again.
 
 ## Available tools
 
@@ -429,11 +429,11 @@ Metrics and documentation tools are available to every connection. Existing conn
 | `get_paywall_preview` | The saved preview thumbnail image of a paywall |
 | `list_paywall_versions` | The saved versions of a paywall |
 | `list_paywall_publish_history` | Publish and rollback history of a paywall |
-| `get_paywall_version_code` | The source of one or all code tabs in a paywall version, with optional line offset and limit |
+| `get_paywall_version_code` | The source of one code tab, or `App.tsx`, `localizations.ts` and `paywallConfig.tsx` together, in a paywall version, with optional line offset and limit |
 | `search_paywall_version_code` | Search across a saved paywall version's code tabs with exact line numbers |
 | `diff_paywall_versions` | A diff of one file between two versions |
 | `find_paywall_usage` | Every workflow, trigger and experiment a paywall appears in |
-| `get_paywall_version_settings` | Version settings (scrolling, loading background, second-try, web paywall link) for a saved version |
+| `get_paywall_version_settings` | Version settings (such as scrolling, loading background, second-try, web paywall link, Paddle risky-card blocking and Safari system bar color) for a saved version |
 | `list_product_buckets` | Your organization's Product Buckets with store prices, billing periods and offers |
 | `list_paywall_templates` | Available paywall templates for creating a new paywall |
 | `list_second_try_paywall_candidates` | Paywalls eligible to link as a second-try paywall |
@@ -441,7 +441,7 @@ Metrics and documentation tools are available to every connection. Existing conn
 
 ### Paywall creation and editing
 
-Requires the `paywalls:write` permission.
+Creating paywalls, running edit sessions, uploading assets and saving drafts require `paywalls:write`. `get_paywall_editing_guide`, `set_default_product`, and previewing saved versions only require `paywalls:read`.
 
 | Tool | What it does |
 | --- | --- |
@@ -453,11 +453,11 @@ Requires the `paywalls:write` permission.
 | `update_paywall_edit_session` | Applies targeted edits to `App.tsx` or `localizations.ts`, or updates version settings, Product Buckets and default products |
 | `preview_paywall` | Builds and renders a live preview URL and screenshot of an edit session or saved paywall |
 | `prepare_preview_states` | Prepares interactive preview states for testing native paywalls across product and eligibility variations |
-| `upload_asset` | Uploads an image, SVG, Lottie JSON, or video asset (base64 or public URL) and returns an `asset_url` |
+| `upload_asset` | Uploads an image (base64 or public URL, up to 2MB), SVG or Lottie JSON (base64, up to 2MB), or video (public URL, up to 100MB) and returns an `asset_url` |
 | `save_paywall_edit_session` | Saves an open edit session as a new draft version and closes the session (never publishes) |
 | `close_paywall_edit_session` | Closes an open edit session without saving |
 | `save_paywall_draft` | Saves supplied paywall files directly as a new draft version, carrying over existing settings and Product Buckets |
-| `set_default_product` | Updates the default selected product in `paywallConfig.tsx` for a paywall draft |
+| `set_default_product` | Returns an updated `paywallConfig.tsx` with a new default selected product (nothing is saved until you call `save_paywall_draft`) |
 
 ### Workflows, triggers and targeting
 
@@ -494,7 +494,8 @@ Requires the `paywalls:write` permission.
 | --- | --- |
 | `search_docs` | Search results from docs.tryhelium.com |
 | `get_doc` | A full documentation page |
-| `whoami` | The signed-in user and connected organization |
+| `whoami` | The signed-in user, connected organization, roles and granted permissions (scopes) |
+| `send_feedback` | Sends feedback or a missing-capability report about the Helium MCP server to the Helium team |
 
 ## Good to know
 
@@ -502,7 +503,7 @@ A few things to keep in mind about how the tools match the SDK and dashboard:
 
 - A paywall's products, product buckets and content come from its **published version**. A paywall that has never been published is not served anywhere.
 - MCP edits always create a **new draft version**. They never overwrite a published version or publish automatically.
-- Only `App.tsx` and `localizations.ts` accept direct code edits. Generated product files (`products.tsx`, `formattedProducts.tsx`) update automatically from the Product Buckets attached to the paywall.
+- In edit sessions, only `App.tsx` and `localizations.ts` accept direct code edits. `paywallConfig.tsx` updates through default-product selection (or can be passed directly to `save_paywall_draft`), and generated product files (`products.tsx`, `formattedProducts.tsx`) update automatically from the Product Buckets attached to the paywall.
 - A trigger with no workflow attached shows no paywall.
 - Targeting rules are evaluated top to bottom and the first matching rule wins. A rule can point at a paywall, at an experiment, or at "show no paywall".
 - An experiment serves only while a workflow rule points at it and it is not stopped. Its start and end dates are labels, not a schedule.
@@ -510,7 +511,7 @@ A few things to keep in mind about how the tools match the SDK and dashboard:
 
 ## Security
 
-- Access is scoped to the organization you connected and gated by the OAuth permissions you approve. Write tools require `paywalls:write`, only create or save paywall drafts, and cannot publish, roll back, or delete paywalls.
+- Access is scoped to the organization you connected and gated by the OAuth permissions you approve. Write tools require `paywalls:write` and can create paywalls, upload assets, and save draft versions. They cannot publish, roll back, or delete paywalls.
 - Your client stores a token for the connection; Helium does not store it. Remove the connection from your client to stop access.
 - Treat tool output like any other data you paste into a chat: paywall names and descriptions are your own content, but review before sharing a transcript outside your team.
 

@@ -121,68 +121,8 @@ import App2WebEligibility from "/snippets/app2web-eligibility.mdx";
   </Tab>
   <Tab title="React Native">
     <Note>
-      Stripe integration requires expo-helium **3.3.4\+**. If you have not integrated Helium yet, follow the [React Native SDK Quickstart](/sdk/quickstart-react-native) first.
+      Stripe One Tap isn't available for React Native. The `expo-helium-stripe` package is no longer supported. If your app calls `initializeWithStripe` from `expo-helium-stripe`, replace it with `initialize` from `expo-helium` and uninstall `expo-helium-stripe`.
     </Note>
-
-    <Steps>
-      <Step title="Install Packages">
-        ```bash
-        npx expo install expo-helium@latest expo-helium-stripe
-        ```
-      </Step>
-      <Step title="Add Apple Pay Entitlement">
-        Add the Apple Pay entitlement to your `app.json` (or `app.config.js`):
-
-        ```json
-        {
-          "expo": {
-            "ios": {
-              "entitlements": {
-                "com.apple.developer.in-app-payments": [
-                  "merchant.your-merchant-identifier"
-                ]
-              }
-            }
-          }
-        }
-        ```
-
-        The merchant identifier here should be the same Apple Merchant ID you created in the prerequisites above.
-      </Step>
-      <Step title="Update Your Initialization Code">
-        Replace `initialize` from `expo-helium` with `initializeWithStripe` from `expo-helium-stripe`:
-
-        ```typescript
-        // Before
-        import { initialize } from 'expo-helium';
-        await initialize({ apiKey: '...', ... });
-        
-        // After
-        import { initializeWithStripe } from 'expo-helium-stripe';
-        await initializeWithStripe({
-          apiKey: '...',
-          stripePublishableKey: '...',
-          merchantIdentifier: 'merchant.your-merchant-identifier',
-          merchantName: 'Your App Name',
-          managementURL: 'https://your-app.com/manage-subscription', // e.g. link to generic Stripe portal or your website
-          // countryCode: 'US',   // optional, defaults to "US"
-          // currencyCode: 'USD',  // optional, defaults to "USD"
-          // ...all existing HeliumConfig options still work
-        });
-        ```
-
-        All other imports (`presentUpsell`, `hasEntitlementForPaywall`, `resetHelium`, etc.) still come from `expo-helium` — only the initialization changes.
-      </Step>
-    </Steps>
-
-    <Accordion title="Additional Stripe Functions">
-      The following functions are available from `expo-helium-stripe` (iOS only):
-
-      - `setUserIdAndSyncStripeIfNeeded(userId)` — Sets the user ID and syncs Stripe entitlements if needed. Call this instead of `setCustomUserId`.
-      - `resetStripeEntitlements(clearUserId?)` — Resets Stripe entitlements and optionally clears the user ID. Use this to "log out" a Stripe user if your app supports multiple Stripe users on the same device.
-      - `await createStripePortalSession(returnUrl)` — Creates a Stripe Customer Portal session and returns the portal URL. Open this in a browser or in-app webview to let the user manage their subscriptions.
-      - `await hasActiveStripeEntitlement()` — Returns `true` if the user has any active Stripe entitlement (e.g. an active subscription).
-    </Accordion>
   </Tab>
   <Tab title="Flutter">
     <Note>
@@ -330,5 +270,4 @@ If you use [RevenueCat alongside Stripe](https://www.revenuecat.com/docs/web/int
   - At the moment, yes.
 - How do I handle subscription management?
   - Cancels and subscription management is handled by Stripe. The Helium SDK provides a method to access the Stripe portal.
-  - On iOS the SDK method is `Helum.shared.createStripePortalSession(returnUrl:)`
-  - On React Native the SDK method is `await createStripePortalSession(returnUrl)`
+  - On iOS the SDK method is `Helium.shared.createStripePortalSession(returnUrl:)`

@@ -5,28 +5,57 @@ description: "Send users from an in-app paywall to a Stripe or Paddle checkout i
 icon: "globe"
 ---
 
-App2Web adds a web checkout path to a Helium paywall. The user taps a web product on your in-app paywall, Helium opens a hosted web paywall in the browser, the purchase completes with your payment provider, and the user returns to your app with the entitlement granted.
+App2Web lets eligible iOS users buy from a web checkout and return to the app with access. Start with a working in-app paywall. Choose Paddle or Stripe, decide what grants access (Helium, RevenueCat, or your backend), and pick a physical iPhone for testing.
 
-<CardGroup cols={2}>
-  <Card title="Paddle onboarding" icon="p" href="/guides/paddle-onboarding-guide">
-    Account setup, payment link, connecting Paddle to Helium, entitlements and rollout.
-  </Card>
-  <Card title="Build an App2Web paywall" icon="window-maximize" href="/guides/build-app2web-paywall">
-    Add web products and a hosted web paywall to an existing in-app paywall.
-  </Card>
-  <Card title="App2Web previews" icon="mobile-screen" href="/guides/app2web-previews">
-    Test the full app-to-web flow on device with simulated or real purchases.
-  </Card>
-  <Card title="Go-live checklist" icon="list-check" href="/guides/app2web-go-live-checklist">
-    What to verify before you launch.
-  </Card>
-</CardGroup>
+## Pick a test mode
 
-## How the pieces fit
+| Mode | What it proves |
+| --- | --- |
+| **Simulation** | The checkout experience only. No provider transaction or entitlement. |
+| **Paddle sandbox** | A provider test transaction without a live charge. **No sandbox banner? Stop before paying.** |
+| **Stripe live test** | A real charge and return to your app. Get explicit approval before paying. Don't assume Stripe sandbox is available on a standard App2Web setup. |
 
-1. **Payment provider**: products and prices are created in Paddle (or Stripe) and synced to Helium.
-2. **Paywalls**: an in-app paywall with a purchase action on a web product, linked to a hosted web paywall built in the same editor.
-3. **SDK**: the Helium SDK handles the hand-off to the browser and the return to the app. Minimum SDK versions are listed in [Paywall previews](/guides/paywall-previews#app2web-previews).
-4. **Entitlements**: provider webhooks tell Helium (and RevenueCat, if you use it) about the purchase so access unlocks when the user returns.
+## Set up
 
-Have a question that isn't covered? See the [App2Web FAQ](/guides/app2web-faq).
+<Tabs>
+  <Tab title="Paddle">
+    Follow [Paddle onboarding](/guides/paddle-onboarding-guide) for account approval, the default payment link, Apple Pay, connection, and product sync. You're ready when you can select the intended prices in Helium. If you can't, check the account, key, and sync status.
+  </Tab>
+  <Tab title="Stripe">
+    Follow [Stripe onboarding](/guides/stripe-onboarding-guide) to connect Stripe, verify the Apple Pay domain, and sync prices. You're ready when the domain is verified and you can select the intended prices. If not, check the connected account and sync status.
+  </Tab>
+</Tabs>
+
+1. **Wire the app.** Follow the provider's SDK example and enable external web checkout **before initializing Helium**. Set a stable user ID before presenting, and forward the checkout return URL to Helium. Custom purchase handling is optional; don't add an adapter just to enable App2Web. If the test build doesn't show the paywall, check the SDK version, API key, and real trigger.
+2. **Publish the linked paywalls.** Follow [Build an App2Web Paywall](/guides/build-app2web-paywall) and keep the in-app purchase option. Call the real trigger on your phone. Tapping the web purchase button should open the linked checkout with the right plan. If not, check the published versions, linked page, and selected product.
+3. **Map access.** Follow the provider guide for your entitlement system. Confirm the web product points to the intended access tier. If the mapping isn't there, check the product and account in the system that grants access.
+
+## Test
+
+Use [App2Web previews](/guides/app2web-previews) for a quick UX check, then test through the actual app trigger on a phone. Previews don't prove targeting.
+
+<Tabs>
+  <Tab title="Paddle">
+    Follow the [Paddle sandbox guide](/guides/app2web-paddle-sandbox-testing). Use the supported test build and sandbox audience without the live US eligibility preset. Check the sandbox banner before paying. If it is missing, stop and check the connected sandbox account, app environment, and product sync. If Apple Pay declines in sandbox, stop and contact Helium; don't switch to a live charge to get past it.
+  </Tab>
+  <Tab title="Stripe">
+    Use an eligible internal audience and the [Stripe testing steps](/guides/stripe-onboarding-guide#testing). A debug or TestFlight build can still charge real money. Get explicit approval before the test charge; without it, stop at simulation.
+  </Tab>
+</Tabs>
+
+**Done when:** the intended provider account shows the test transaction, the app opens again, and the same user gets access after reopening. If the transaction is present but the app stays locked, verify access separately rather than paying again.
+
+## Go live
+
+Follow the [Go-Live Checklist](/guides/app2web-go-live-checklist). Start with a small eligible audience and keep in-app purchase available to others. Before expanding, confirm eligible users see the live route and that a positive production charge maps to the same buyer's access. A free trial is not a paid charge. If live checkout doesn't appear, check the live eligibility rules and the production trigger first.
+
+## Troubleshoot by symptom
+
+| Symptom | Check first |
+| --- | --- |
+| **No paywall** | On the exact test build, call the real trigger. Check the workflow assignment, published version, and audience. A configuration download doesn't prove the trigger ran. |
+| **Checkout failed** | Confirm the correct test mode, account and product. If sandbox Apple Pay declined or the sandbox banner is missing, stop. |
+| **No return to app** | Check whether the provider recorded a transaction, then check the registered return URL and whether the app forwards it to Helium. |
+| **Paid but locked** | Check the same user ID and product in the provider record and your entitlement system. Verify webhook delivery and reopen the app before retrying a payment. |
+
+See the [App2Web FAQ](/guides/app2web-faq) or the [agent playbook](/guides/app2web-agent-playbook).

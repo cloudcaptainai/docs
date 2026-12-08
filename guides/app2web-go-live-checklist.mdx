@@ -3,7 +3,7 @@ title: "App2Web Go-Live Checklist"
 description: "A short checklist for testing your App2Web flow before launch."
 ---
 
-A checklist for testing your App2Web flow before sending traffic to it. The testing tool itself — [Paywall Previews](/guides/paywall-previews) — lets you run the full app-to-web checkout, including simulated or real purchases, without meeting production targeting.
+A checklist for testing your App2Web flow before sending traffic to it. Start with the [App2Web guide](/web-checkout/overview) to choose the right test mode.
 
 ## Check the setup
 
@@ -17,11 +17,9 @@ A checklist for testing your App2Web flow before sending traffic to it. The test
 
 Open [Paywall Previews](/guides/paywall-previews#preview-paywalls-from-your-app) (triple tap) and select your App2Web paywall.
 
-- [ ] Check the [purchase mode](/guides/app2web-previews#simulated-and-real-purchases) in the [preview settings](/guides/app2web-previews#preview-settings) before each session — eligible devices default to real purchases, which charge your card.
+- [ ] Check the [purchase mode](/guides/app2web-previews#simulated-and-real-purchases) before each session. An eligible device can default to live purchases, which charge your card.
 - [ ] Run a simulated purchase and confirm no transaction or entitlement is created.
-- [ ] If the device is [eligible](/guides/app2web-previews#purchase-eligibility), run a real purchase and confirm the entitlement is granted.
-- [ ] For Paddle paywalls, verify the California consent modal when it applies.
-- [ ] [Clean up test purchases](/guides/app2web-previews#how-preview-events-differ-from-production) in your Paddle dashboard when done.
+- [ ] For a live Paddle route, verify the California consent modal when it applies.
 
 ## Test with a real trigger
 
@@ -33,8 +31,9 @@ Previews [bypass targeting and skip paywall traits](/guides/app2web-previews#wha
 - [ ] Product selection and the web purchase action are separate, so the CTA cannot send the wrong product.
 - [ ] `continue in-app` opens the intended IAP purchase path.
 - [ ] Dismissing or abandoning web checkout returns the user to the expected place without granting access.
-- [ ] Complete a web purchase and confirm the app reopens with an active entitlement.
-- [ ] Confirm the purchase appears in Helium and your connected revenue or entitlement system.
+- [ ] For Paddle, use [Paddle sandbox](/guides/app2web-paddle-sandbox-testing). If the sandbox banner is missing, stop before paying.
+- [ ] For Stripe, get explicit approval for a [live test](/guides/stripe-onboarding-guide#testing). Debug and TestFlight do not make the charge a test transaction.
+- [ ] Confirm payment in the intended provider account, return to the app, and check access for the same user after reopening.
 
 ## Launch
 

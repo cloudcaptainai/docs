@@ -7,26 +7,27 @@ description: "Test the full app-to-web checkout flow — simulated or real purch
   iOS only. See the [minimum SDK versions](/guides/paywall-previews#app2web-previews). On Android, App2Web checkout APIs are safe no-ops.
 </Info>
 
-If a paywall uses App2Web, previewing it from [Paywall Previews](/guides/paywall-previews) exercises the full flow: the in-app paywall opens, the purchase action kicks out to the hosted web checkout, and you can complete a simulated or real purchase — all before the paywall is live and without meeting production targeting.
+If a paywall uses App2Web, [Paywall Previews](/guides/paywall-previews) opens the in-app paywall and hands off to the hosted web checkout before the paywall is live and without meeting production targeting.
 
 ## Simulated and real purchases
 
-Previews support two purchase modes:
+App2Web has three testing modes:
 
 - **Simulated purchase** — the checkout looks and behaves like the real flow, but no transaction is created, no revenue events fire, and no entitlement is granted. Useful for checking the experience without spending money, especially where real purchases aren't available.
-- **Real purchase** — charges your card, completes checkout, returns to your app, and grants a real entitlement. Useful for verifying webhooks and entitlement delivery.
+- **Sandbox purchase (Paddle only)** — uses a connected sandbox account on a supported test build without a live charge. Follow [Paddle sandbox testing](/guides/app2web-paddle-sandbox-testing). If the sandbox banner is missing, stop before paying.
+- **Live test purchase** — charges your card. Get explicit approval before paying. For the standard Stripe setup, use an approved live test to verify a provider transaction.
 
-The mode follows the device's purchase eligibility: a device that is not cleared for real purchases always runs simulated, while an eligible device defaults to a real purchase. You can switch an eligible device to simulated in the preview settings.
+On a supported test build with a connected Paddle sandbox account, sandbox purchase is the default for Paddle previews. Otherwise, eligible devices can default to live purchases and ineligible devices simulate. You can switch to simulation in the preview settings.
 
 ## Purchase eligibility
 
-Real purchases follow the same regional rules as production. The device's locale, App Store country, and network location must agree:
+The following rules apply to **live purchases**, not Paddle sandbox. The device's locale, App Store country, and network location must agree:
 
 - **US, outside California** — real purchases available.
 - **US, California** — real purchases available, and the California consent modal is required before a Paddle checkout.
 - **Outside the US, or mixed signals** (for example a VPN with a non-US App Store account) — simulated purchases only.
 
-To test the real purchase path from outside the US, all three signals must read US: use a US App Store account, set the device region to the US, and connect through a VPN to a US state.
+For Paddle, use the sandbox route to test from outside the US. For Stripe, use simulation until you have an eligible device for an approved live test.
 
 <Frame>
   ![California consent modal shown before activating a Paddle subscription](/images/paywall-previews-ca-consent-modal.png)
@@ -44,7 +45,7 @@ Tap the **gear icon** on the previews list to open the App2Web preview settings:
   ![App2Web preview settings](/images/paywall-previews-a2w-settings.png)
 </Frame>
 
-- **Purchase mode** — simulated or real, subject to the device's eligibility.
+- **Purchase mode** — simulation, Paddle sandbox when available, or live purchase on an eligible device.
 - **California consent modal** — shown only for paywalls with a Paddle checkout; on eligible California devices the modal is required and the toggle cannot be turned off.
 
 Settings apply to every App2Web preview for the current session and reset when the app restarts.

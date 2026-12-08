@@ -1,0 +1,17 @@
+---
+title: "App2Web agent playbook"
+description: "Help a customer pick the right App2Web path and diagnose a test run without guessing."
+---
+
+1. **Identify the route.** Ask for the provider, test mode, app build, and who grants access (Helium, RevenueCat, or their backend). Use the [App2Web guide](/web-checkout/overview#pick-a-test-mode) for provider rules rather than guessing from debug or TestFlight.
+2. **Check the evidence.** If connected to Helium MCP, use `whoami` to confirm the correct organization and permissions. Check the actual trigger, published paywall and linked checkout with read tools. If Data Access is enabled, call `describe_data` before `query_data`. Confirm what the evidence says about this build and run, not just what was configured.
+3. **Give one next action.** State what was observed and select the first unresolved check below. If evidence is missing, say **not observed** and give a device check. Don't claim a missing event proves the SDK never ran.
+
+| Symptom | Next check if evidence is missing |
+| --- | --- |
+| No paywall | Ask the customer to call the actual trigger on the intended build; compare the trigger and audience with the published workflow. |
+| Checkout failed | Ask which mode, account and plan the device shows before paying. For Paddle sandbox, no banner or a declined Apple Pay test means stop. |
+| No return to app | Check the provider transaction first. Then ask the customer to reproduce the return and check that the app handles the registered link. |
+| Paid but locked | Have the customer compare the product and user ID in the provider and entitlement records, then reopen the app as that user. |
+
+Never infer payment or entitlement from a simulation. A return or SDK purchase signal isn't provider payment, and provider payment alone doesn't prove access. Never recommend submitting a live charge without explicit approval.

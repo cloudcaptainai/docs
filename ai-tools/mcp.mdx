@@ -6,10 +6,10 @@ icon: "plug"
 
 import { ClientPicker, McpClient } from "/snippets/client-picker.jsx";
 
-The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is a standard for connecting AI tools to external systems. The Helium MCP server gives your AI tool a read-only view of your Helium organization: paywalls, workflows, triggers, targeting, experiments, metrics, and these docs. Ask questions like "which paywall is live on my onboarding trigger?" or "how did trial starts move last week?" and the tool answers from your real dashboard data.
+The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is a standard for connecting AI tools to external systems. The Helium MCP server gives your AI tool access to your Helium organization's paywalls, workflows, triggers, targeting, experiments, metrics, and these docs. Ask questions like "which paywall is live on my onboarding trigger?" or "how did trial starts move last week?" and the tool answers from your real dashboard data.
 
 <Info>
-  The Helium MCP server is read-only. It cannot edit, publish, or delete anything in your organization.
+  Eligible organizations can edit and save paywall drafts through connections with paywall read and write permissions. Publishing stays in the Dashboard.
 </Info>
 
 ## Connect
@@ -375,6 +375,7 @@ During sign-in your client asks for these permissions. Each one unlocks the tool
 | --- | --- |
 | `org:read` | Who you are and which organization is connected |
 | `paywalls:read` | Paywalls, their versions, source code, previews and publish history |
+| `paywalls:write` | Edit and save drafts when editing is available to your organization; read permission is also required |
 | `workflows:read` | Workflows, triggers and targeting |
 | `experiments:read` | Experiments and their variants |
 
@@ -442,7 +443,7 @@ A few things the tools report exactly as the SDK sees them, which can differ fro
 
 ## Security
 
-- The server is read-only and can only see the organization you connected. There are no tools that change anything.
+- The server can only access the organization you connected. Draft editing requires additional permissions; publishing stays in the Dashboard.
 - Your client stores a token for the connection; Helium does not store it. Remove the connection from your client to stop access.
 - Treat tool output like any other data you paste into a chat: paywall names and descriptions are your own content, but review before sharing a transcript outside your team.
 

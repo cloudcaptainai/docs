@@ -36,6 +36,10 @@ npx expo prebuild
 
 </CodeGroup>
 
+<Note>
+  Starting with `expo-helium` 3.7.0 and `@tryheliumai/paywall-sdk-react-native` 3.2.0, the package includes Helium in its own iOS pod. If your Swift code uses `import Helium`, replace it with `import HeliumPaywallSdk` for Expo or `import PaywallSdkReactNative` for the bare React Native package. Remove any explicit `pod 'Helium'` entry from your Podfile to avoid installing a second copy. The install commands above are unchanged.
+</Note>
+
 <Tip>
   We support Expo 49+ but recommend using Helium with **Expo 53+**.
 </Tip>

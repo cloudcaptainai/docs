@@ -12,6 +12,6 @@ description: "Help a customer pick the right App2Web path and diagnose a test ru
 | No paywall | Ask the customer to call the actual trigger on the intended build; compare the trigger and audience with the published workflow. |
 | Checkout failed | Ask which mode, account and plan the device shows before paying. For Paddle sandbox, no banner or a declined Apple Pay test means stop. |
 | No return to app | Check the provider transaction first. Then ask the customer to reproduce the return and check that the app handles the registered link. |
-| Paid but locked | Have the customer compare the product and user ID in the provider and entitlement records, then reopen the app as that user. |
+| Paid but locked | Have the customer compare the product and user ID in the provider and entitlement records. For a test, verify that the build uses the backend that receives the test webhook. |
 
 Never infer payment or entitlement from a simulation. A return or SDK purchase signal isn't provider payment, and provider payment alone doesn't prove access. Never recommend submitting a live charge without explicit approval.

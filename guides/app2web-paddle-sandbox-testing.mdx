@@ -57,6 +57,8 @@ After you change your catalog in Paddle, click **Sync products** on the **Produc
 
 Using RevenueCat or your own entitlement system? Connect it to your Paddle sandbox account too, before you test. Helium only sets up its own webhook, so otherwise access won't unlock in your system after a purchase. For RevenueCat, import the sandbox copies and attach them to your entitlements, as in the [RevenueCat setup](/guides/paddle-onboarding-guide#6-configure-your-entitlements).
 
+Check which app backend the test build talks to. That backend must process your sandbox webhook and grant access for the test user. A passing purchase on a beta backend doesn't verify the build that points at production.
+
 ## 3. Show your App2Web paywall on a test build
 
 Two ways to show it:

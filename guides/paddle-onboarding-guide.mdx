@@ -15,6 +15,8 @@ Take users from your paywall to web checkout, then back to your app with access 
 1. Complete Paddle’s [account setup](https://developer.paddle.com/build/onboarding/set-up-checklist#sign-up), including identity verification, banking, and tax details, to enable live payments.
 2. [Create your products and prices](https://developer.paddle.com/build/products/create-products-prices) in Paddle.
 
+Before planning a live checkout test, confirm approval in the Paddle dashboard. Connecting Paddle to Helium doesn't approve the account. If verification is pending, check the documents Paddle requested. Use [Paddle sandbox](/guides/app2web-paddle-sandbox-testing) for tests that don't require live payments.
+
 ## 2. Set up the payment link
 
 1. Go to [Paddle website approval](https://vendors.paddle.com/request-domain-approval) and add a new domain.
@@ -312,6 +314,8 @@ RevenueCat can take a few seconds to reflect a purchase. Check Helium entitlemen
 
 <Accordion title="Use your own entitlement system">
   Keep your backend as the source of truth. Connect Paddle webhooks to your system, link the Paddle customer and subscription to your app user, and update access when the subscription changes.
+
+Set the app user ID before checkout. In the resulting Paddle transaction or subscription webhook, verify `custom_data.user_id`. If you passed a RevenueCat app user ID, look for `custom_data.rc_user_id`. Match on the identifier your entitlement system uses; a payment email alone doesn't prove access belongs to that app user.
 
   Follow [Paddle’s guide to provisioning access](https://developer.paddle.com/build/subscriptions/provision-access-webhooks/).
 </Accordion>

@@ -21,7 +21,7 @@ sidebarTitle: "iOS"
   Helium requires a minimum deployment target of iOS 15 and Xcode 14\+. (Using the latest Xcode is recommended.)
 </Note>
 
-We recommend using Swift Package Manager (SPM) but also offer a Cocoapod.
+We recommend using Swift Package Manager (SPM), but you can also use CocoaPods.
 
 <Tabs>
   <Tab title="Swift Package Manager (SPM)">
@@ -39,11 +39,13 @@ We recommend using Swift Package Manager (SPM) but also offer a Cocoapod.
        ![Spm Target Pn](/images/spmtarget.png)
     5. Select **Add Package** in the dialog and Helium should now be ready for import.
   </Tab>
-  <Tab title="Cocoapod">
+  <Tab title="CocoaPods">
+    CocoaPods trunk is read-only, so install the pod from a Git tag.
+
     Add this to your Podfile:
 
     ```ruby
-    pod 'Helium', '~> 4.0'
+    pod 'Helium', :git => 'https://github.com/cloudcaptainai/helium-swift.git', :tag => '4.16.0'
     ```
 
     Then run:
@@ -417,11 +419,13 @@ Helium integrates seamlessly with RevenueCat so you can continue to let RevenueC
       The **HeliumRevenueCat** package includes [purchases-ios-spm](https://github.com/RevenueCat/purchases-ios-spm) as a dependency, _not_ [purchases-ios](https://github.com/RevenueCat/purchases-ios) and you may encounter build issues if you are using **purchases-ios** with SPM. (We recommend just switching to **purchases-ios-spm**).
     </Warning>
   </Tab>
-  <Tab title="Cocoapod">
+  <Tab title="CocoaPods">
+    CocoaPods trunk is read-only, so install the pod from a Git tag.
+
     Replace **Helium** with this in your Podfile:
 
     ```ruby
-    pod 'Helium/RevenueCat', '~> 4.0'
+    pod 'Helium/RevenueCat', :git => 'https://github.com/cloudcaptainai/helium-swift.git', :tag => '4.16.0'
     ```
 
     Then run:

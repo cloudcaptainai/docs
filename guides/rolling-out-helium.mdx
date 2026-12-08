@@ -7,36 +7,106 @@ Here are our tips for rolling out Helium smoothly. Start small, make sure the ba
 
 ## Set up the rollout
 
-Run the rollout as a Helium experiment with a **No paywall** arm. Users in the No paywall arm are not shown a Helium paywall, so your app keeps its current experience for them, such as your existing paywall. Users in the other arm see the Helium paywall. Helium measures both arms with the same metrics, so you can compare them directly in the dashboard.
+Run the rollout as a Helium experiment with **No Paywall** as the control. Helium skips its paywall for these users; your app can show its existing paywall in the skip callback below. Users in the other arm see the Helium paywall. Helium measures both arms with the same metrics, so you can compare them directly in the dashboard.
 
 To set it up:
 
 1. Create an experiment on the trigger where your current paywall appears.
-2. Click **Add No paywall arm** and keep it as the **Control**.
+2. Click "Add No paywall arm" and keep **No Paywall** as the **Control**.
 3. Add your Helium paywall as the **Treatment**.
-4. Set the traffic split, for example 95% No paywall and 5% Helium.
-
-When the SDK skips the paywall for a user in the No paywall arm, your app is notified the same way as any other time a paywall is not shown. Show your current paywall at that point.
+4. Set the traffic split, for example 95% **No Paywall** and 5% Helium.
 
 For an A/A comparison, keep the paywall design, products, targeting, and purchase behavior as similar as possible between the two arms.
 
 <Note>
-  No paywall arms require Helium iOS SDK 4.17.0+ or Android SDK 4.9.0+. On React Native, Expo, or Flutter, use a release built on those versions. Users on older versions skip the experiment and see whatever your next targeting rule shows.
+  **No Paywall** requires iOS SDK **4.17.0+** or Android SDK **4.9.0+**. Users on older versions skip the experiment and see whatever your next targeting rule shows.
 </Note>
+
+| SDK | Minimum version |
+| --- | --- |
+| iOS | 4.17.0 |
+| Android | 4.9.0 |
+| React Native (`@tryheliumai/paywall-sdk-react-native`) | **TODO:** first release bundling iOS 4.17.0+ and Android 4.9.0+ |
+| Expo (`expo-helium`) | **TODO:** first release bundling iOS 4.17.0+ and Android 4.9.0+ |
+| Flutter (`helium_flutter`) | **TODO:** first release bundling iOS 4.17.0+ and Android 4.9.0+ |
 
 <Note>
-  Users are counted in the experiment when your app calls `presentPaywall` and Helium decides whether to show the paywall. Embedded paywalls are not counted in either arm, so run the comparison on a trigger that uses `presentPaywall`.
+  Users are counted when your app calls `presentPaywall` (or `presentUpsell` in a wrapper SDK) and Helium decides whether to show the paywall. A/A comparisons with **No Paywall** aren't supported for embedded paywalls yet. To compare an embedded paywall, [split users with your own feature flag tool](#alternative-use-your-own-feature-flag).
 </Note>
 
+### Show your existing paywall
+
+Handle the targeting-holdout skip to show your current paywall for **No Paywall** users. Replace `showExistingPaywall()` with your app's presentation code. The React Native example uses Expo; for bare React Native, import `presentUpsell` from `@tryheliumai/paywall-sdk-react-native` instead.
+
+<CodeGroup>
+
+```swift iOS
+import Helium
+
+Helium.shared.presentPaywall(
+    trigger: "your-trigger",
+    onPaywallNotShown: { reason in
+        if reason == .targetingHoldout {
+            showExistingPaywall()
+        }
+    }
+)
+```
+
+```kotlin Android
+import com.tryhelium.paywall.core.Helium
+import com.tryhelium.paywall.ui.PaywallNotShownReason
+
+Helium.presentPaywall(
+    trigger = "your-trigger",
+    onPaywallNotShown = { reason ->
+        if (reason == PaywallNotShownReason.TargetingHoldout) {
+            showExistingPaywall()
+        }
+    }
+)
+```
+
+```tsx React Native / Expo
+import { presentUpsell } from 'expo-helium';
+
+presentUpsell({
+  triggerName: 'your-trigger',
+  onPaywallSkip: (event) => {
+    if (event.skipReason === 'targetingHoldout') {
+      showExistingPaywall();
+    }
+  },
+});
+```
+
+```dart Flutter
+import 'package:helium_flutter/helium_flutter.dart';
+
+await HeliumFlutter().presentUpsell(
+  context: context,
+  trigger: 'your-trigger',
+  onPaywallSkip: (event) {
+    if (event.skipReason == PaywallSkippedReason.targetingHoldout) {
+      showExistingPaywall();
+    }
+  },
+);
+```
+
+</CodeGroup>
+
 <Tip>
-  Initialize Helium at app launch for all users, including users who will end up in the No paywall arm.
+  Initialize Helium at app launch for all users, including **No Paywall** users.
 </Tip>
+
+### Alternative: use your own feature flag
 
 You can also split users with your existing feature flag or experimentation tool, such as PostHog, Statsig, Firebase Remote Config, or LaunchDarkly. In that case, Helium only sees the users in the Helium group, so you will need to compare the two groups in your own analytics.
 
 ## Start small
 
-First, test with internal or allowlisted users. Confirm the paywall opens and dismisses correctly, the right products appear, purchases work, and analytics are flowing. Also confirm that users in the No paywall arm see your current paywall.
+First, test with internal or allowlisted users. Confirm the paywall opens and dismisses correctly, the right products appear, purchases work, and analytics are flowing. Also confirm that **No Paywall** users see your current paywall.
 
 Then send a small percentage of users to the Helium arm, usually around 5%, for 24-48 hours. This is mostly a check that everything works in production.
 
@@ -56,6 +126,6 @@ This step is about confirming the data is working, not comparing aggregate perfo
 
 Once everything looks healthy, increase the Helium arm's share of traffic. You can change the split while the experiment is running.
 
-If you want to confirm conversion is maintained first, move to a 50/50 split. Compare the two arms in the experiment's **All Sources** metrics, which include purchases made through your current paywall as well as Helium's. Paywall-only metrics, such as paywall views, show as N/A for the No paywall arm.
+At whatever split you run, compare the arms' **All Sources** metrics, which include purchases made through your current paywall as well as Helium's. A larger Helium share helps you reach a clear answer sooner. Paywall-only metrics, such as paywall views, show as N/A for **No Paywall**.
 
 Run it long enough to get a useful amount of conversion data for your traffic level. Then stop the experiment and choose the Helium paywall as the winner to complete the rollout.

@@ -17,7 +17,7 @@ App2Web has three testing modes:
 - **Sandbox purchase (Paddle only)** — uses a connected sandbox account on a supported test build without a live charge. Follow [Paddle sandbox testing](/guides/app2web-paddle-sandbox-testing). If the sandbox banner is missing, stop before paying.
 - **Live test purchase** — charges your card. Get explicit approval before paying. For the standard Stripe setup, use an approved live test to verify a provider transaction.
 
-On a supported test build with a connected Paddle sandbox account, sandbox purchase is the default for Paddle previews. Otherwise, eligible devices can default to live purchases and ineligible devices simulate. You can switch to simulation in the preview settings.
+The **Real purchase** setting runs either Paddle sandbox or a live purchase, depending on the account used by the build. It is not proof of the provider environment. Check the Paddle sandbox banner before paying. Previews can force simulation when the device is ineligible; if that happens on a sandbox test, use the [sandbox audience and real app trigger](/guides/app2web-paddle-sandbox-testing#3-show-your-app2web-paywall-on-a-test-build).
 
 ## Purchase eligibility
 
@@ -45,7 +45,7 @@ Tap the **gear icon** on the previews list to open the App2Web preview settings:
   ![App2Web preview settings](/images/paywall-previews-a2w-settings.png)
 </Frame>
 
-- **Purchase mode** — simulation, Paddle sandbox when available, or live purchase on an eligible device.
+- **Purchase mode** — simulated or real. Real uses the configured provider account and is available only when previews allow it.
 - **California consent modal** — shown only for paywalls with a Paddle checkout; on eligible California devices the modal is required and the toggle cannot be turned off.
 
 Settings apply to every App2Web preview for the current session and reset when the app restarts.

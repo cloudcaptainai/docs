@@ -39,6 +39,8 @@ App2Web lets eligible iOS users buy from a web checkout and return to the app wi
 
 Use [App2Web previews](/guides/app2web-previews) for a quick UX check, then test through the actual app trigger on a phone. Previews don't prove targeting.
 
+Before testing, confirm the installed app version and build, the Helium organization its API key belongs to, and the payment provider account and mode you intend to use. If your app reads access from another service, check that the build uses the environment that receives the payment webhook. A passing test on a beta build doesn't verify the production build.
+
 <Tabs>
   <Tab title="Paddle">
     Follow the [Paddle sandbox guide](/guides/app2web-paddle-sandbox-testing). Use the supported test build and sandbox audience without the live US eligibility preset. Check the sandbox banner before paying. If it is missing, stop and check the connected sandbox account, app environment, and product sync. If Apple Pay declines in sandbox, stop and contact Helium; don't switch to a live charge to get past it.
@@ -61,6 +63,12 @@ Follow the [Go-Live Checklist](/guides/app2web-go-live-checklist). Start with a 
 | **No paywall** | On the exact test build, call the real trigger. Check the workflow assignment, published version, and audience. A configuration download doesn't prove the trigger ran. |
 | **Checkout failed** | Confirm the correct test mode, account and product. If sandbox Apple Pay declined or the sandbox banner is missing, stop. |
 | **No return to app** | Check whether the provider recorded a transaction, then check the registered return URL and whether the app forwards it to Helium. |
-| **Paid but locked** | Check the same user ID and product in the provider record and your entitlement system. Verify webhook delivery and reopen the app before retrying a payment. |
+| **Paid but locked** | [Check which account received access](#recover-access-after-a-payment) before retrying a payment. |
+
+### Recover access after a payment
+
+1. Find the existing transaction in the intended provider account. Check the product and the app user ID attached to the purchase (or `rc_user_id` for RevenueCat), not just the payment email.
+2. Compare that ID with the signed-in user's ID in the installed build. If the user bought before signing in or switched accounts, check access under the original account first. If the IDs differ and the purchase belongs to the signed-in user, use your entitlement system's account recovery process rather than asking the user to buy again.
+3. If the IDs match, check that the webhook reached the right environment and that the product unlocks the expected access tier. Reopen the app as that same user and confirm access.
 
 See the [App2Web FAQ](/guides/app2web-faq) or the [agent playbook](/guides/app2web-agent-playbook).

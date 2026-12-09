@@ -51,9 +51,11 @@ The [Helium MCP server](/ai-tools/mcp) at `https://app.tryhelium.com/api/mcp` co
 Skills are installable instruction packs for coding agents such as Claude Code, Codex and Cursor.
 
 - [`helium-data-access`](/data-access/agent-skill): how to answer questions about your Helium data with the Data Access API: which tables to use, which filters to always apply, and recipes for common investigations.
+- [`helium-diagnostics`](/guides/diagnostic-report): how to read a paywall diagnostic report, check dashboard configuration with the Helium MCP, and recommend a next step.
 
 ```bash
 npx skills add cloudcaptainai/docs --skill helium-data-access
+npx skills add cloudcaptainai/docs --skill helium-diagnostics
 ```
 
 Skills are also published at [`/.well-known/agent-skills/index.json`](https://docs.tryhelium.com/.well-known/agent-skills/index.json) for tools that discover skills automatically.

@@ -467,6 +467,16 @@ Creating paywalls, running edit sessions, uploading assets and saving drafts req
 | `list_targeting` | Your saved targeting definitions |
 | `get_targeting` | One targeting definition and its rule |
 
+### Paywall diagnostics
+
+Paste a [diagnostic report](/guides/diagnostic-report) or the prompt from **Copy prompt for AI** into your connected AI client.
+
+| Tool | What it returns |
+| --- | --- |
+| `explain_diagnostic_report` | Parsed report fields, an organization check, config status and age, the trigger's current workflow and paywall information, and a next step for a not-shown reason |
+
+The tool is read-only. It needs `org:read` to verify the report's organization and stops if the organization doesn't match. With `workflows:read` and `paywalls:read`, it can inspect the current dashboard configuration. Without those lookup permissions, it returns the report details it can explain and says which lookup it couldn't make.
+
 ### Experiments
 
 | Tool | What it returns |

@@ -1,0 +1,90 @@
+---
+title: "Paywall diagnostic report"
+description: "Copy a diagnostic report and use it to understand why a paywall was or wasn't shown."
+---
+
+## Get a report
+
+On iOS and Android, use an SDK version that includes diagnostic reports:
+
+- **If a paywall wasn't shown:** Open **Diagnostic info** in the paywall-not-shown dialog and select **Copy Diagnostic Report**.
+- **If a paywall is on screen:** Triple tap it to open [Paywall Previews](/guides/paywall-previews). Select **Diagnostic info**, then **Copy Diagnostic Report**.
+- **From your app code:** Call `Helium.shared.getDiagnosticInfo().report` on iOS or `Helium.getDiagnosticInfo().report` on Android. This captures the current SDK state without attaching a particular paywall.
+
+## Report fields
+
+A blank value is printed as `key:`. A field that doesn't apply to the report type may be omitted entirely.
+
+| Field | Meaning | Where it comes from | What empty means |
+| --- | --- | --- | --- |
+| `trigger` | The trigger key used to request the paywall | Your app's paywall call | No trigger value was supplied; omitted from API reports |
+| `reason` | The reason code and category for why a paywall wasn't shown | SDK paywall outcome | Not blank in a not-shown report; omitted from other reports |
+| `sdk` | Native Helium SDK name and version | Installed SDK | Expected to be present |
+| Explanation | Plain-text explanation after the `sdk` line in a not-shown report | SDK dialog copy | Not blank in a not-shown report; omitted from other reports |
+| `paywall` | Name of the paywall that opened Paywall Previews | The paywall on screen | Name unavailable; omitted when there's no current paywall block |
+| `paywallSessionId` | ID for this paywall presentation | SDK paywall session | No session ID available; omitted when there's no current paywall block |
+| `userId` | Your app's custom user ID | The ID your app passes to Helium | No custom ID is set |
+| `heliumPersistentId` | Helium's persistent ID for this installation | SDK identity storage | Expected to be present |
+| `heliumSessionId` | ID for the current app session | SDK identity manager | Expected to be present |
+| `heliumInitializeId` | ID for this SDK initialization | SDK identity manager | Expected to be present |
+| `appAccountToken` | Token used to attribute purchases to the app account | SDK purchase attribution | Expected to be present |
+| `revenueCatAppUserId` | App User ID used with RevenueCat | RevenueCat integration | No RevenueCat ID is available |
+| `thirdPartyAnalyticsAnonymousId` | Anonymous ID used with a third-party analytics integration | SDK identity manager | No anonymous analytics ID is set |
+| `stripeCustomerId` | Stripe customer ID known to the SDK | Stripe checkout integration | No Stripe customer ID is available |
+| `paddleCustomerId` | Paddle customer ID known to the SDK | Paddle checkout integration | No Paddle customer ID is available |
+| `organizationId` | Helium organization associated with the config | SDK's fetched config state | The SDK hasn't captured an organization ID |
+| `fetchedConfigId` | ID of the fetched Helium configuration | Helium's config response | No config ID is available |
+| `configStatus` | State of the SDK's config download | SDK config manager | Expected to be present; a value like `notDownloadedYet` is a state, not a blank |
+| `configGeneratedAt` | When Helium generated the configuration the device received | Helium's config response | No config generation time is available |
+| `app` | App bundle or package ID, version, and build | Installed app metadata | App metadata may be missing; a missing build is omitted |
+| `environment` | The SDK's environment label, such as `debug` or `sandbox` | SDK environment detection | Expected to be present |
+| `wrapperSdk` | Wrapper SDK name and version, if available | Wrapper SDK configuration | No wrapper is identified |
+| `generatedAt` | When the SDK captured this report | Device clock | Expected to be present |
+
+## Report format
+
+The not-shown report starts with these five lines:
+
+```text
+Helium paywall diagnostic
+trigger: onboarding_complete
+reason: triggerHasNoPaywall (setup)
+sdk: helium-swift 4.16.0
+No paywall is connected to this trigger — Could not find a paywall for the trigger "onboarding_complete". Verify the trigger is in a workflow. Changes to a workflow can take a few minutes to be reflected here.
+```
+
+The same identity, config, and app fields follow in both formats. This full example shows the Paywall Previews header and current paywall block. When you call `getDiagnosticInfo()`, the report omits that three-line block and starts the identity fields immediately after `sdk`.
+
+```text
+Helium diagnostic
+sdk: helium-swift 4.16.0
+trigger: onboarding_complete
+paywall: Welcome offer
+paywallSessionId: <paywall-session-id>
+userId: <app-user-id>
+heliumPersistentId: <persistent-id>
+heliumSessionId: <session-id>
+heliumInitializeId: <initialize-id>
+appAccountToken: <app-account-token>
+revenueCatAppUserId: <revenuecat-app-user-id>
+thirdPartyAnalyticsAnonymousId:
+stripeCustomerId:
+paddleCustomerId:
+organizationId: <organization-id>
+fetchedConfigId: <fetched-config-id>
+configStatus: downloadSuccess
+configGeneratedAt: 2026-12-04T17:58:40Z
+app: com.example.app 3.4.1 (221)
+environment: sandbox
+wrapperSdk:
+generatedAt: 2026-12-04T18:02:11Z
+```
+
+Each keyed value stays on one line. For example, the SDK writes a line break in a custom user ID as the literal characters `\n`.
+
+## What to do with it
+
+- **Ask an AI assistant:** Connect the [Helium MCP](/ai-tools/mcp#paywall-diagnostics) to an AI client such as Claude, Cursor, or Codex. Paste the report, or select **Copy prompt for AI** in the SDK and paste the whole prompt. It already asks the assistant to use Helium MCP and the docs and give you a concrete next step.
+- **Ask Helium support:** Send the report in your support channel and say what you expected to see. Share it privately: it can include your app's user ID and purchase identifiers.
+
+The report is a device snapshot. The MCP can check the trigger's current dashboard configuration in the matching organization, but those settings may have changed since the report was made.

@@ -66,6 +66,7 @@
             "icon": "rocket",
             "pages": [
               "guides/paywall-previews",
+              "guides/diagnostic-report",
               "guides/storekit-testing",
               "guides/helium-qa-guide",
               "guides/rolling-out-helium"

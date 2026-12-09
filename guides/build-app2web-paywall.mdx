@@ -16,10 +16,12 @@ To open the web paywall, add a **purchase action for a web product to the in-app
 
 ## Link the hosted web paywall
 
-1. Create the hosted paywall with your web provider's products. Match the initial selections on both screens.
+1. Create the hosted paywall with at least one Product Bucket containing a Paddle or Stripe product. Helium rejects creation without one. Match the initial selections on both screens.
 2. Match your IAP layout, leaving space for browser controls and disclosures. Use **Back** to dismiss; keep restore actions in-app.
 3. Publish the hosted paywall. In your in-app paywall draft, choose **Link Web Paywall** and select the published hosted paywall.
 4. Publish the in-app paywall and target it to eligible users in your workflow. Hosted paywalls cannot be targeted or added to experiments directly.
+
+The hosted paywall must be saved with a Helium API key before you can publish it. If you see **Helium API key required**, an organization admin can click **Go to API Keys** or open [Profile → API Keys](https://app.tryhelium.com/profile#api-keys) and choose **New API Key**. If you see **Save to include your Helium API key**, the key already exists but the saved version doesn't include it. In either case, save the paywall again before publishing.
 
 Dismissing the hosted web paywall or completing a subscription returns the user to your app.
 

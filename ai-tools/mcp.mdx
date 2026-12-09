@@ -1,15 +1,15 @@
 ---
 title: "Helium MCP Server"
-description: "Connect Claude, ChatGPT, Cursor and other AI tools to your Helium dashboard data."
+description: "Connect Claude, ChatGPT, Cursor and other AI tools to read your Helium dashboard and create or edit paywall drafts."
 icon: "plug"
 ---
 
 import { ClientPicker, McpClient } from "/snippets/client-picker.jsx";
 
-The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is a standard for connecting AI tools to external systems. The Helium MCP server gives your AI tool access to your Helium organization's paywalls, workflows, triggers, targeting, experiments, metrics, and these docs. Ask questions like "which paywall is live on my onboarding trigger?" or "how did trial starts move last week?" and the tool answers from your real dashboard data.
+The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is a standard for connecting AI tools to external systems. The Helium MCP server connects your AI tool to your Helium organization: read your paywalls, workflows, triggers, targeting, experiments, metrics and these docs, and create or edit paywall drafts directly from your coding agent or chat client. Ask questions like "which paywall is live on my onboarding trigger?" or "update the headline on my annual paywall and preview it" and your AI tool works against your real dashboard data.
 
 <Info>
-  Eligible organizations can edit and save paywall drafts through connections with paywall read and write permissions. Publishing stays in the Dashboard.
+  Paywall creation and editing always save as draft versions. The Helium MCP server never publishes, rolls back, or deletes paywalls; publishing stays in the Helium dashboard.
 </Info>
 
 ## Connect
@@ -367,6 +367,41 @@ There are no API keys to copy. When your client connects for the first time it o
 
 Any other client that supports remote MCP servers with OAuth works the same way: give it the URL above and sign in when prompted.
 
+## Create and edit paywalls
+
+With `paywalls:write` granted, your AI tool can create new paywalls and iterate on existing ones without leaving your editor or chat client.
+
+### Create a new paywall
+
+Ask your AI tool to create a paywall and it walks through the same steps as the dashboard creation flow in order:
+
+1. **Type and name**: choose an **in-app paywall** (shown inside your mobile app through the Helium SDK) or a **hosted web paywall** (opens in the browser for [App2Web](/web-checkout/overview) Stripe or Paddle checkout and pairs with an in-app paywall), and give it a unique name.
+2. **Starting point**: start from scratch, pick one of Helium's built-in starter templates, provide a screenshot or reference image, or paste existing source code.
+3. **Content**: select a starter template from the shortlist, upload a reference image, or share source code (skipped when starting from scratch).
+4. **Products**: pick which Product Buckets to attach and which product should be preselected.
+
+Once all steps validate, Helium creates **Version 1** and returns a direct link to open the paywall in the dashboard.
+
+### Edit an existing paywall
+
+Edits happen inside a server-backed edit session so your published paywall is untouched while you iterate:
+
+1. **Open an edit session**: your AI tool loads the paywall's `App.tsx`, `localizations.ts`, `paywallConfig.tsx`, version settings, and product summary (and can also read `products.tsx` and `formattedProducts.tsx` when requested).
+2. **Make changes**: apply targeted edits to `App.tsx` or `localizations.ts`, update version settings (such as scrolling, loading background, second-try, or web paywall links), change attached Product Buckets or default products, or upload images, SVGs, Lottie JSON, and videos as assets.
+3. **Preview**: build and render a live preview URL and screenshot of your unsaved edits, surfacing compilation errors and runtime page errors before saving.
+4. **Save draft**: save the session as a new draft version in the paywall's version history. Review and publish it from the Helium dashboard when ready.
+
+### Example prompts
+
+- "Open my 'Onboarding v2' paywall, update the CTA button copy to 'Start 7-day free trial', preview it, and save a draft."
+- "Build a new in-app paywall matching this screenshot and attach my Annual and Monthly product buckets."
+- "Change the default selected product on 'Main Paywall' to the annual plan and check the preview before saving."
+- "Create a new in-app paywall called 'Spring Annual Promo' starting from one of Helium's built-in templates, using my Annual and Monthly product buckets."
+
+### What stays in the dashboard
+
+Publishing versions, rolling back, archiving or deleting paywalls, managing workflows, triggers, targeting rules, and experiments, and creating and editing Product Buckets stay in the Helium dashboard.
+
 ## Permissions
 
 During sign-in your client asks for these permissions. Each one unlocks the tools listed in [Available tools](#available-tools) below; a tool you have not granted returns a message telling you which permission to add.
@@ -374,12 +409,12 @@ During sign-in your client asks for these permissions. Each one unlocks the tool
 | Permission | What it unlocks |
 | --- | --- |
 | `org:read` | Who you are and which organization is connected |
-| `paywalls:read` | Paywalls, their versions, source code, previews and publish history |
-| `paywalls:write` | Edit and save drafts when editing is available to your organization; read permission is also required |
+| `paywalls:read` | Paywalls, versions, source code, previews, publish history, templates, version settings and Product Buckets |
+| `paywalls:write` | Creating paywalls, uploading assets, and editing and saving paywall drafts |
 | `workflows:read` | Workflows, triggers and targeting |
 | `experiments:read` | Experiments and their variants |
 
-Metrics and documentation tools are available to every connection. Everything is scoped to the organization you picked at sign-in. To switch organizations, disconnect the server in your client and connect again.
+Metrics and documentation tools are available to every connection (Data Access tools also need Data Access enabled for your organization). Existing connections without `paywalls:write` keep working for all read tools; reconnect to add `paywalls:write`. Everything is scoped to the organization you picked at sign-in. To switch organizations, disconnect the server in your client and connect again.
 
 ## Available tools
 
@@ -387,14 +422,40 @@ Metrics and documentation tools are available to every connection. Everything is
 
 | Tool | What it returns |
 | --- | --- |
-| `list_paywalls` | Your paywalls, newest first, with optional name search |
-| `get_paywall` | One paywall with the products, product buckets and live version it serves, plus its web paywall link |
-| `get_paywall_preview` | The preview image of a paywall |
+| `list_paywalls` | Your paywalls (including archived), newest first, with optional name search |
+| `get_paywall` | One paywall with the products, product buckets and published version it serves, plus its web paywall links |
+| `get_paywall_preview` | The saved preview thumbnail image of a paywall |
 | `list_paywall_versions` | The saved versions of a paywall |
 | `list_paywall_publish_history` | Publish and rollback history of a paywall |
-| `get_paywall_version_code` | The source of one file in a paywall version |
+| `get_paywall_version_code` | The source of one code tab, or `App.tsx`, `localizations.ts` and `paywallConfig.tsx` together, in a paywall version, with optional line offset and limit |
+| `search_paywall_version_code` | Search across a saved paywall version's code tabs with exact line numbers |
 | `diff_paywall_versions` | A diff of one file between two versions |
 | `find_paywall_usage` | Every workflow, trigger and experiment a paywall appears in |
+| `get_paywall_version_settings` | Version settings (such as scrolling, loading background, second-try, web paywall link, Paddle risky-card blocking and Safari system bar color) for a saved version |
+| `list_product_buckets` | Your organization's Product Buckets with store prices, billing periods and offers |
+| `list_paywall_templates` | Available paywall templates for creating a new paywall |
+| `list_second_try_paywall_candidates` | Paywalls eligible to link as a second-try paywall |
+| `list_web_paywall_candidates` | Web paywalls eligible to pair with an in-app paywall |
+
+### Paywall creation and editing
+
+Creating paywalls, running edit sessions, uploading assets and saving drafts require `paywalls:write`. `get_paywall_editing_guide`, `set_default_product`, and previewing saved versions only require `paywalls:read`.
+
+| Tool | What it does |
+| --- | --- |
+| `get_paywall_editing_guide` | Returns Helium's paywall-writing guide (layout, products, safe areas, assets, version settings) and whether this connection holds `paywalls:write` |
+| `create_paywall` | Creates a new in-app or web paywall (Version 1) from scratch, a template, a screenshot, or code |
+| `open_paywall_edit_session` | Opens an edit session on a paywall version, returning its editable files, settings and product summary |
+| `read_paywall_edit_session` | Reads current files (including unsaved edits) in an open edit session, with optional line offset and limit |
+| `search_paywall_edit_session` | Searches current files in an open edit session |
+| `update_paywall_edit_session` | Applies targeted edits to `App.tsx` or `localizations.ts`, or updates version settings, Product Buckets and default products |
+| `preview_paywall` | Builds and renders a live preview URL and screenshot of an edit session or saved paywall |
+| `prepare_preview_states` | Prepares interactive preview states for testing native paywalls across product and eligibility variations |
+| `upload_asset` | Uploads an image (base64 or public URL, up to 2MB), SVG or Lottie JSON (base64, up to 2MB), or video (public URL, up to 100MB) and returns an `asset_url` |
+| `save_paywall_edit_session` | Saves an open edit session as a new draft version and closes the session (never publishes) |
+| `close_paywall_edit_session` | Closes an open edit session without saving |
+| `save_paywall_draft` | Saves supplied paywall files directly as a new draft version, carrying over existing settings and Product Buckets |
+| `set_default_product` | Returns an updated `paywallConfig.tsx` with a new default selected product (nothing is saved until you call `save_paywall_draft`) |
 
 ### Workflows, triggers and targeting
 
@@ -415,13 +476,15 @@ Metrics and documentation tools are available to every connection. Everything is
 | `get_experiment_metrics` | Per-variant time series for one experiment page metric, with the All Sources / Paywall Variant toggle and filters |
 | `check_experiment_health` | Whether an experiment can declare a winner: verdict, significance per decision metric, users needed per arm and days remaining |
 
-### Metrics
+### Metrics and Data Access
 
 | Tool | What it returns |
 | --- | --- |
 | `list_metrics` | Every dashboard metric with a one-line description |
 | `explain_metric` | The full definition of one metric and the filters it accepts |
 | `get_metrics` | Time series for up to a few metrics with the dashboard's defaults |
+| `describe_data` | Tables, columns and query rules available to `query_data` (requires Data Access enabled) |
+| `query_data` | Runs a read-only SQL query over your organization's events, revenue, subscriptions and users (requires Data Access enabled) |
 
 ### Docs and account
 
@@ -429,13 +492,16 @@ Metrics and documentation tools are available to every connection. Everything is
 | --- | --- |
 | `search_docs` | Search results from docs.tryhelium.com |
 | `get_doc` | A full documentation page |
-| `whoami` | The signed-in user and connected organization |
+| `whoami` | The signed-in user, connected organization, roles and granted permissions (scopes) |
+| `send_feedback` | Sends feedback or a missing-capability report about the Helium MCP server to the Helium team |
 
 ## Good to know
 
-A few things the tools report exactly as the SDK sees them, which can differ from what a paywall's edit view shows:
+A few things to keep in mind about how the tools match the SDK and dashboard:
 
 - A paywall's products, product buckets and content come from its **published version**. A paywall that has never been published is not served anywhere.
+- MCP edits always create a **new draft version**. They never overwrite a published version or publish automatically.
+- In edit sessions, only `App.tsx` and `localizations.ts` accept direct code edits. `paywallConfig.tsx` updates through default-product selection (or can be passed directly to `save_paywall_draft`), and generated product files (`products.tsx`, `formattedProducts.tsx`) update automatically from the Product Buckets attached to the paywall.
 - A trigger with no workflow attached shows no paywall.
 - Targeting rules are evaluated top to bottom and the first matching rule wins. A rule can point at a paywall, at an experiment, or at "show no paywall".
 - An experiment serves only while a workflow rule points at it and it is not stopped. Its start and end dates are labels, not a schedule.
@@ -443,13 +509,13 @@ A few things the tools report exactly as the SDK sees them, which can differ fro
 
 ## Security
 
-- The server can only access the organization you connected. Draft editing requires additional permissions; publishing stays in the Dashboard.
+- Access is scoped to the organization you connected and gated by the OAuth permissions you approve. Write tools require `paywalls:write` and can create paywalls, upload assets, and save draft versions. They cannot publish, roll back, or delete paywalls.
 - Your client stores a token for the connection; Helium does not store it. Remove the connection from your client to stop access.
 - Treat tool output like any other data you paste into a chat: paywall names and descriptions are your own content, but review before sharing a transcript outside your team.
 
 ## Troubleshooting
 
-- **"This tool needs the paywalls:read permission"**: reconnect the server and approve all permissions on the consent screen.
+- **Missing permission error** (such as `paywalls:write` or newly added permissions): disconnect and reconnect the Helium server in your client, and approve all permissions on the consent screen. Existing connections keep working with the permissions they originally granted until you reconnect.
 - **Sign-in loops or 401 errors**: remove the server from your client and add it again; the stored token may belong to an organization you no longer have access to.
 - **Tool results are cut off**: list tools are paged. Ask for the next page or narrow with a name search.
 - **Your client does not show the newest tools**: claude.ai and Claude Code cache the tool list. Refresh the Helium server in your client's connector settings, then start a new chat.

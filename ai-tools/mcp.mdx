@@ -367,8 +367,6 @@ There are no API keys to copy. When your client connects for the first time it o
 
 Any other client that supports remote MCP servers with OAuth works the same way: give it the URL above and sign in when prompted.
 
-If you connected the Helium MCP server before paywall creation and editing were added, disconnect and reconnect it in your client so you can approve the `paywalls:write` permission.
-
 ## Create and edit paywalls
 
 With `paywalls:write` granted, your AI tool can create new paywalls and iterate on existing ones without leaving your editor or chat client.
@@ -377,9 +375,9 @@ With `paywalls:write` granted, your AI tool can create new paywalls and iterate 
 
 Ask your AI tool to create a paywall and it walks through the same steps as the dashboard creation flow in order:
 
-1. **Type and name**: choose an in-app (native) or web checkout paywall and give it a unique name.
-2. **Starting point**: start from scratch, pick a Helium template, provide a screenshot or reference image, or paste existing source code.
-3. **Content**: select a template from the shortlist, upload a reference image, or share source code (skipped when starting from scratch).
+1. **Type and name**: choose an **in-app paywall** (shown inside your mobile app through the Helium SDK) or a **hosted web paywall** (opens in the browser for [App2Web](/web-checkout/overview) Stripe or Paddle checkout and pairs with an in-app paywall), and give it a unique name.
+2. **Starting point**: start from scratch, pick one of Helium's built-in starter templates, provide a screenshot or reference image, or paste existing source code.
+3. **Content**: select a starter template from the shortlist, upload a reference image, or share source code (skipped when starting from scratch).
 4. **Products**: pick which Product Buckets to attach and which product should be preselected.
 
 Once all steps validate, Helium creates **Version 1** and returns a direct link to open the paywall in the dashboard.
@@ -395,10 +393,10 @@ Edits happen inside a server-backed edit session so your published paywall is un
 
 ### Example prompts
 
-- "Create a new in-app paywall called 'Spring Annual Promo' from a template using my Annual and Monthly product buckets."
-- "Build a paywall matching this screenshot and attach our standard iOS subscription buckets."
 - "Open my 'Onboarding v2' paywall, update the CTA button copy to 'Start 7-day free trial', preview it, and save a draft."
+- "Build a new in-app paywall matching this screenshot and attach my Annual and Monthly product buckets."
 - "Change the default selected product on 'Main Paywall' to the annual plan and check the preview before saving."
+- "Create a new in-app paywall called 'Spring Annual Promo' starting from one of Helium's built-in templates, using my Annual and Monthly product buckets."
 
 ### What stays in the dashboard
 
@@ -517,7 +515,7 @@ A few things to keep in mind about how the tools match the SDK and dashboard:
 
 ## Troubleshooting
 
-- **"This tool needs the paywalls:read permission"** or **"This tool needs the paywalls:write permission"**: disconnect and reconnect the Helium server in your client, and approve all permissions on the consent screen.
+- **Missing permission error** (such as `paywalls:write` or newly added permissions): disconnect and reconnect the Helium server in your client, and approve all permissions on the consent screen. Existing connections keep working with the permissions they originally granted until you reconnect.
 - **Sign-in loops or 401 errors**: remove the server from your client and add it again; the stored token may belong to an organization you no longer have access to.
 - **Tool results are cut off**: list tools are paged. Ask for the next page or narrow with a name search.
 - **Your client does not show the newest tools**: claude.ai and Claude Code cache the tool list. Refresh the Helium server in your client's connector settings, then start a new chat.

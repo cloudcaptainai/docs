@@ -31,9 +31,12 @@ App2Web lets eligible iOS users buy from a web checkout and return to the app wi
   </Tab>
 </Tabs>
 
-1. **Wire the app.** Follow the provider's SDK example and enable external web checkout **before initializing Helium**. Set a stable user ID before presenting, and forward the checkout return URL to Helium. Custom purchase handling is optional; don't add an adapter just to enable App2Web. If the test build doesn't show the paywall, check the SDK version, API key, and real trigger.
-2. **Publish the linked paywalls.** Follow [Build an App2Web Paywall](/guides/build-app2web-paywall) and keep the in-app purchase option. Call the real trigger on your phone. Tapping the web purchase button should open the linked checkout with the right plan. If not, check the published versions, linked page, and selected product.
-3. **Map access.** Follow the provider guide for your entitlement system. Confirm the web product points to the intended access tier. If the mapping isn't there, check the product and account in the system that grants access.
+1. **Connect and sync.** Connect the intended provider account and sync its products and prices into Helium. Check that you can select the intended price in Products.
+2. **Prepare your iOS test build.** Enable external web checkout **before initializing Helium**, set a stable user ID before presenting, and forward the return URL to Helium. Install on a physical iPhone. A custom purchase adapter isn't required.
+3. **Create and publish the web paywall.** Use a web product bucket with the intended price.
+4. **Link and publish the in-app paywall.** Follow the [paywall build guide](/guides/build-app2web-paywall#link-the-hosted-web-paywall). Link the published web paywall from your in-app draft, keep the in-app purchase option, then publish the in-app paywall.
+5. **Configure access after payment.** Map the web product to the intended access tier in Helium, RevenueCat, or your backend. If you use webhooks, check that they reach the environment the installed build uses.
+6. **Add the in-app paywall to your workflow.** On the workflow for your app's trigger, target the published **in-app** paywall to your test audience, not the hosted browser paywall. Keep in-app purchase available to other users.
 
 ## Test
 
@@ -56,14 +59,25 @@ Before testing, confirm the installed app version and build, the Helium organiza
 
 Follow the [Go-Live Checklist](/guides/app2web-go-live-checklist). Start with a small eligible audience and keep in-app purchase available to others. Before expanding, confirm eligible users see the live route and that a positive production charge maps to the same buyer's access. A free trial is not a paid charge. If live checkout doesn't appear, check the live eligibility rules and the production trigger first.
 
+### Experiments and second try
+
+Use published **in-app** paywalls as experiment variants. Link each web-enabled variant to its intended published checkout; an in-app-purchase-only control doesn't need a web link. Test through the real trigger with the intended audience; preview doesn't verify assignment. For an in-app second try, check the parent variant's configured paywall and dismissal or checkout-cancel event. Showing another offer in the browser is a [separate web second-try flow](/guides/recommended-app2web-experiments#give-web-checkout-a-second-try).
+
 ## Troubleshoot by symptom
 
 | Symptom | Check first |
 | --- | --- |
 | **No paywall** | On the exact test build, call the real trigger. Check the workflow assignment, published version, and audience. A configuration download doesn't prove the trigger ran. |
 | **Checkout failed** | Confirm the correct test mode, account and product. If sandbox Apple Pay declined or the sandbox banner is missing, stop. |
+| **Paddle connected, but approval is pending** | Check [Paddle account verification](https://www.paddle.com/help/start/account-verification/what-is-account-verification) and any requested documents. A Helium connection doesn't approve live payments. Use [sandbox](/guides/app2web-paddle-sandbox-testing) while you wait. |
+| **Paywall missing before sign-in** | By default iOS won't show an App2Web paywall until a custom user ID is set. Set it before presenting. If you deliberately allow purchases before sign-in, [test attaching access to the signed-in account](/guides/paddle-onboarding-guide#7-test-everything) before the user reinstalls or switches devices. |
+| **Wrong currency, tax, or localized price** | Check the exact browser checkout, its linked price, and the buyer's country. Compare [Paddle localized prices](https://developer.paddle.com/build/products/offer-localized-pricing/) and [tax pricing](https://developer.paddle.com/changelog/2025/default-automatic-tax-setting/) or [Stripe local currency settings](https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing) and [tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior) in the account. The catalog price alone doesn't prove what the buyer saw or paid. |
 | **No return to app** | Check whether the provider recorded a transaction, then check the registered return URL and whether the app forwards it to Helium. |
 | **Paid but locked** | [Check which account received access](#recover-access-after-a-payment) before retrying a payment. |
+
+### Manage, cancel, or refund a web subscription
+
+Send customers to the matching [Paddle](https://developer.paddle.com/build/customers/integrate-customer-portal/) or [Stripe](https://docs.stripe.com/customer-management) portal to manage a web subscription. For cancellations scheduled at period end, verify the effective date in the provider and check it against app access. A refund is separate: have authorized support use the original [Paddle transaction](https://developer.paddle.com/build/transactions/create-transaction-adjustments/) or [Stripe payment](https://docs.stripe.com/refunds), then verify both the subscription and access status.
 
 ### Recover access after a payment
 
@@ -74,5 +88,7 @@ Follow the [Go-Live Checklist](/guides/app2web-go-live-checklist). Start with a 
 1. Use the existing transaction in the intended provider account. Check the product and the app user ID attached to the purchase (or `rc_user_id` for RevenueCat), not just the payment email.
 2. Compare that ID with the signed-in user's ID in the installed build. If the user bought before signing in or switched accounts, check access under the original account first. If the IDs differ and the purchase belongs to the signed-in user, use your entitlement system's account recovery process rather than asking the user to buy again.
 3. If the IDs match, check that the webhook reached the right environment and that the product unlocks the expected access tier. Reopen the app as that same user and confirm access.
+
+**New phone or reinstall?** Sign in with the same app account and check that your entitlement system still grants access. If your iOS paywall offers Restore Purchases, try it with the original account. Don't assume an Apple/Google store restore finds a web purchase, or that a purchase made with only an anonymous device ID can be recovered automatically. Use the original transaction to investigate without charging again.
 
 See the [App2Web FAQ](/guides/app2web-faq) or the [agent playbook](/guides/app2web-agent-playbook).

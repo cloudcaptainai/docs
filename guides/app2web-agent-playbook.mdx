@@ -1,6 +1,6 @@
 ---
 title: "App2Web agent playbook"
-description: "Troubleshoot App2Web: TestFlight trigger but no paywall, wrong build or checkout price, link web paywall, Paddle sandbox and failed checkout, Stripe Apple Pay and TestFlight test mode, paid but locked, RevenueCat entitlement, Paddle webhook to the wrong backend, and wrong organization or missing MCP permissions."
+description: "Troubleshoot App2Web: missing paywall or anonymous user, wrong price, tax or currency, Paddle approval or sandbox, Stripe Apple Pay, experiments and second try, payment and access, restore purchases, cancel or refund, and MCP permissions."
 ---
 
 **Reply in this order:**
@@ -11,38 +11,64 @@ description: "Troubleshoot App2Web: TestFlight trigger but no paywall, wrong bui
 
 ## What to check first
 
+Tool names below are for connected sessions: confirm the organization first. If a tool isn't listed, give the manual check instead.
+
 ### Apple purchase sheet instead of a browser
 
 Check the purchase action on the published in-app paywall. It should select the intended web product, not an App Store product.
+Use `get_paywall` to identify the published version and its products; inspect the button action in that version in Dashboard.
 
 ### Wrong plan or price, or checkout won't load
 
 1. If it's unclear, ask whether the customer saw browser checkout or the app store's purchase screen.
 2. For browser checkout, open the **published hosted paywall** linked from the published in-app version. Check its selected product and price against the intended payment provider account and mode.
-3. Catalog sync doesn't change that selection. If the selection is out of date, correct it and publish the hosted paywall. In-app links you didn't change follow that version.
+3. Use `get_paywall` for published products and `list_product_buckets` for synced catalog prices. Use `published_web_checkout` from `get_paywall` for the published link. If the field is unavailable or the lookup failed, verify the link in Dashboard. Catalog sync alone doesn't change the published selection.
 
 Instead of “Probably a stale checkout,” say: “The configured price is not observed. Check the product and price on the linked, published hosted paywall. That shows what is configured, not what the device showed.”
+
+### Wrong currency, tax, or localized price
+
+Use `get_paywall` and `list_product_buckets` to identify the configured product and catalog price, not the buyer's total. Compare the browser checkout for the buyer's country with [provider currency and tax settings](/web-checkout/overview#troubleshoot-by-symptom). Check the provider transaction for the actual charge, currency, and tax if a purchase occurred.
 
 ### Hosted paywall missing from the picker
 
 1. Check whether the hosted paywall is **published**.
 2. Follow the [hosted paywall steps](/guides/build-app2web-paywall#link-the-hosted-web-paywall): use a web product bucket, publish the hosted paywall, then link it and publish the in-app draft.
+3. Use `get_paywall` to check publication and `list_product_buckets` for compatible provider products.
+
+### Paddle connected, but approval is pending
+
+Check [account verification in Paddle](/guides/paddle-onboarding-guide#1-set-up-your-paddle-account) for requested documents. `list_product_buckets` can confirm products synced, not that the account can take live payments. Use [Paddle sandbox](/guides/app2web-paddle-sandbox-testing) while waiting; check domain approval and the default payment link separately.
 
 ### Was there a charge?
 
 - Look for a matching payment greater than zero in the intended payment provider account and mode. For a first paid purchase, check live mode. Sandbox, trials, and live account approval don't prove a paid purchase.
 - If you can't verify it, say **Provider payment: not observed.**
+- If available, use `get_app2web_test_run` as described under [Data Access](#data-access).
 
 ### Payment confirmed, but the app didn't reopen
 
 On the exact app build, check whether the app passes the registered return URL to Helium.
+If available, `get_app2web_test_run` can show recorded SDK milestones, not prove the URL handler is wired correctly.
 
 ### Paid but locked out
 
 1. If payment is confirmed, check that user's access record in the backend the installed app uses. Compare the signed-in user and that backend with the existing payment or webhook. For Paddle, match `custom_data.user_id` or `custom_data.rc_user_id` when provided, not the payment email.
-2. If you can't verify access, say **Same-user access: not observed.** Access in staging doesn't prove access in production. Follow [access recovery](/web-checkout/overview#recover-access-after-a-payment) instead of paying again.
+2. If you can't verify access, say **Same-user access: not observed.** `get_app2web_test_run`, if available, can corroborate payment, not access. Follow [access recovery](/web-checkout/overview#recover-access-after-a-payment) instead of paying again.
 
 Checkout screens, return links, SDK events, and simulations prove neither payment nor access. If the relevant record can't be checked, say **not observed**, not that it failed or never happened.
+
+### Lost access after reinstall or on a new device
+
+Sign in with the same app account and check the original purchase against the entitlement backend the new install uses. Try Restore Purchases on the iOS paywall if offered; native store restore alone doesn't establish web access. `get_app2web_test_run` may corroborate an eligible test payment, but no MCP tool verifies restored access. Don't pay again.
+
+### Paywall missing before sign-in
+
+Use `list_triggers`, `get_workflow`, and `get_paywall` to check whether the trigger reaches an in-app paywall with a web product. On the installed iOS build, check whether the app sets `Helium.identify.userId` before presenting: by default App2Web requires it. If the app opts in to purchase before sign-in, test linking the purchase to the signed-in account. Don't assume an anonymous device ID carries across reinstalls.
+
+### Need to manage, cancel, or refund a web subscription
+
+Use the matching [provider portal or refund flow](/web-checkout/overview#manage-cancel-or-refund-a-web-subscription). MCP can't cancel or refund a provider payment. If needed, use `get_app2web_test_run` only to corroborate an eligible test payment, not to identify a live subscription or confirm a refund. Check the provider's record and the app entitlement separately.
 
 ## Account and connector checks
 
@@ -58,8 +84,15 @@ Checkout screens, return links, SDK events, and simulations prove neither paymen
 
 1. Run the exact trigger on the installed build. Check that the SDK starts and whether a paywall appears.
 2. In Dashboard, check the published workflow and its first active rule that matches the device. Preview and current settings don't prove what the device got.
+3. Use `list_triggers` for the trigger's workflow ID, `get_workflow` for rule order, `get_targeting` for audience conditions, and `get_paywall` for the published target.
 
 Android uses native app-store purchases. Flutter and React Native support web checkout on iOS, not Android.
+
+### Wrong experiment variant or second try didn't appear
+
+Use `get_workflow` and `get_targeting` to check experiment eligibility, then `get_experiment` for variant allocation and `get_paywall` for each published in-app variant and its checkout. `find_paywall_usage` traces workflow, experiment, and parent second-try references; it doesn't show which variant a device got.
+
+For an in-app second try, use `get_paywall_version_settings` with the published version ID to check the linked paywall and event. For a [second offer inside the browser](/guides/recommended-app2web-experiments#give-web-checkout-a-second-try), check that separate flow with Helium; the in-app setting doesn't prove it's configured.
 
 ## Testing checkout safely
 
@@ -70,11 +103,11 @@ Never recommend a live charge without explicit approval. Use simulation instead.
 
 ## Setup
 
-Start with the [App2Web overview](/web-checkout/overview). Before creating or editing a paywall through MCP, call `get_paywall_editing_guide`. If your connector supports editing web paywall links, it can stage the link in a draft. Only publishing in Dashboard changes live checkout.
+Follow the [App2Web guide](/web-checkout/overview#set-up): connect and sync, prepare the iOS build, publish the web paywall, link and publish the in-app paywall, configure access, then target it in a workflow before testing. Before editing with MCP, call `get_paywall_editing_guide`. If your connector and editing guide support editing web links, MCP can stage the link in a draft. Only publishing in Dashboard changes live checkout.
 
 ## Data Access
 
-If Data Access is enabled and your connector lists `get_app2web_test_run`, use the exact app ID and a window of up to one hour. Supply the paywall session ID if you know it. Without it, the tool only checks sandbox and debug sessions; confirm any match is yours. Read SDK milestones and provider payment separately. The tool doesn't verify checkout routing or same-user access.
+If Data Access is enabled and your connector lists `get_app2web_test_run`, use the exact app bundle ID and a window of up to one hour. Supply the paywall session ID if you know it. Without it, the tool only checks sandbox and debug sessions; confirm any match is yours. Read SDK milestones and provider payment separately. The tool doesn't verify checkout routing or same-user access.
 
 Otherwise, if Data Access is enabled, call `describe_data` before `query_data` and filter to this run. If rows are missing, say the result was not observed.
 

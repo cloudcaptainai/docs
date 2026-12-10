@@ -33,7 +33,7 @@ Reach for this skill when:
 
 When troubleshooting, first quote the customer's exact error, omitting secrets. Don't guess the cause or say “probably.” Give one check and say what result would settle it. If you can't verify an SDK method, event, or API name, link to the platform docs instead of inventing one.
 
-Load the [App2Web agent playbook](https://docs.tryhelium.com/guides/app2web-agent-playbook) for web checkout, including “TestFlight trigger but no paywall” and “link web paywall.” Use MCP `get_doc` with `page: "guides/app2web-agent-playbook"`, or open the link. See the [App2Web guide](https://docs.tryhelium.com/web-checkout/overview) for Paddle, Stripe, and test rules. A custom purchase adapter isn't required.
+Load the [App2Web agent playbook](https://docs.tryhelium.com/guides/app2web-agent-playbook) for web checkout setup and symptoms, including missing paywalls before sign-in, provider approval, localized prices, experiments and second try, subscription management, and restoring access. Use MCP `get_doc` with `page: "guides/app2web-agent-playbook"`, or open the link. Use the [App2Web guide](https://docs.tryhelium.com/web-checkout/overview) for the setup order and manual checks if the playbook is unavailable. Only use tools listed by the connector and confirm the organization before reading account data.
 
 If you can't open the playbook, give the relevant manual check:
 

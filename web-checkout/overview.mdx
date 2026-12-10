@@ -34,7 +34,7 @@ App2Web lets eligible iOS users buy from a web checkout and return to the app wi
 1. **Connect and sync.** Connect the intended provider account and sync its products and prices into Helium. Check that you can select the intended price in Products.
 2. **Prepare your iOS test build.** Enable external web checkout **before initializing Helium**, set a stable user ID before presenting, and forward the return URL to Helium. Install on a physical iPhone. A custom purchase adapter isn't required.
 3. **Create and publish the web paywall.** Use a web product bucket with the intended price.
-4. **Link and publish the in-app paywall.** Follow the [paywall build guide](/guides/build-app2web-paywall#link-the-hosted-web-paywall). Link the published web paywall from your in-app draft, keep the in-app purchase option, then publish the in-app paywall.
+4. **Link and publish the in-app paywall.** Follow the [paywall build guide](/guides/build-app2web-paywall#link-the-hosted-web-paywall). Link the published web paywall from your in-app draft, keep the in-app purchase option, then publish the in-app paywall. To swap or unlink later, see [Change or remove the link](/guides/build-app2web-paywall#change-or-remove-the-link).
 5. **Configure access after payment.** Map the web product to the intended access tier in Helium, RevenueCat, or your backend. If you use webhooks, check that they reach the environment the installed build uses.
 6. **Add the in-app paywall to your workflow.** On the workflow for your app's trigger, target the published **in-app** paywall to your test audience, not the hosted browser paywall. Keep in-app purchase available to other users.
 

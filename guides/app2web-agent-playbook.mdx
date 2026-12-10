@@ -26,6 +26,10 @@ Use `get_paywall` to identify the published version and its products; inspect th
 
 Instead of “Probably a stale checkout,” say: “The configured price is not observed. Check the product and price on the linked, published hosted paywall. That shows what is configured, not what the device showed.”
 
+### Link, swap, or unlink a web paywall
+
+Read [Change or remove the link](/guides/build-app2web-paywall#change-or-remove-the-link) for the Dashboard and MCP steps. A link edit changes the draft, not the published checkout.
+
 ### Wrong currency, tax, or localized price
 
 Use `get_paywall` and `list_product_buckets` to identify the configured product and catalog price, not the buyer's total. Compare the browser checkout for the buyer's country with [provider currency and tax settings](/web-checkout/overview#troubleshoot-by-symptom); don't assume either caused the difference. Confirm the charge, currency, and tax against a matching **paid** transaction in the intended provider account and mode.

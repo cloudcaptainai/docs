@@ -31,4 +31,17 @@ Dismissing the hosted web paywall or completing a subscription returns the user 
   - Check [names and pricing](/guides/app2web-faq#checkout-appearance) in the payment sheet.
 </Accordion>
 
+## Change or remove the link
+
+Open the **in-app** paywall in the editor and switch to a draft. In **Paywall Settings → Web paywall**:
+
+- **Swap:** Choose **Change** and select the replacement. The picker names the old and new paywalls before you click **Apply to draft**.
+- **Unlink:** Choose **Unlink**. The confirmation names the paywall being removed; choose **Unlink from draft** to confirm.
+
+Both actions change only the draft. The published link stays in effect until you publish the in-app draft.
+
+An unpublished, archived, or product-incompatible checkout can't be selected. Publish the replacement first and use the same web provider on both paywalls. Publishing rejects a draft that mixes Stripe and Paddle products. If the draft uses Paddle as its only web provider, link a compatible published replacement before you publish it.
+
+**With MCP:** If your connector's `get_paywall_editing_guide` describes web link editing, use `list_web_paywall_candidates` in the edit session to pick a target. Set `settings.web_paywall` with `update_paywall_edit_session` to link or swap, or set it to `null` to unlink. For unlinking, optionally pass the current linked ID as `confirm_unlink_web_paywall_id` to refuse the unlink if the draft link has changed. Save with `save_paywall_edit_session`, then publish the draft in Dashboard.
+
 Next: [Go-live checklist](/guides/app2web-go-live-checklist) / [Evaluate your experiment](/guides/app2web-faq#experiment-results).

@@ -35,6 +35,8 @@ When troubleshooting, first copy the full error verbatim, including codes and pu
 
 Load the [App2Web agent playbook](https://docs.tryhelium.com/guides/app2web-agent-playbook) for web checkout setup and symptoms, including missing paywalls before sign-in, provider approval, localized prices, experiments and second try, subscription management, and restoring access. Use MCP `get_doc` with `page: "guides/app2web-agent-playbook"`, or open the link. Use the [App2Web guide](https://docs.tryhelium.com/web-checkout/overview) for the setup order and manual checks if the playbook is unavailable. Only use tools listed by the connector and confirm the organization before reading account data.
 
+For swapping or unlinking a web paywall, see [Change or remove the link](https://docs.tryhelium.com/guides/build-app2web-paywall#change-or-remove-the-link).
+
 If you can't open the playbook, give the relevant manual check:
 
 - Apple purchase sheet instead of browser: check the purchase action on the published in-app paywall. It should select the intended web product, not an App Store product.

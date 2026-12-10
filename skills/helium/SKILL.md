@@ -39,13 +39,13 @@ For swapping or unlinking a web paywall, see [Change or remove the link](https:/
 
 If you can't open the playbook, give the relevant manual check:
 
-- Apple purchase sheet instead of browser: check the purchase action on the published in-app paywall. It should select the intended web product, not an App Store product.
+- Apple purchase sheet instead of browser: first check the installed iOS build's fallback reason, whether it sets a custom user ID before presentation, and whether it calls `enableExternalWebCheckout` for the provider. Then check that the published in-app paywall's purchase action uses the intended web product, not an App Store product.
 - Web checkout product unavailable: check the product and price selected on the linked, published hosted paywall.
 - Charge unverified: say **Provider payment: not observed.** Check the matching provider transaction, not a return link or SDK entitlement.
 - Paid but locked: say **Same-user access: not observed.** Check that user's entitlement in the environment the installed build uses. Don't retry the payment.
 - Manage, cancel, or refund: use the matching provider portal or ask authorized support to check the original transaction. Verify the cancellation date, refund status, and app access separately.
 - Restore after reinstall or purchase before sign-in: match the original purchase to the signed-in app account and check its entitlement. Native restore doesn't verify web access. If you can't check access, say **Same-user access: not observed.** Don't pay again.
-- Paddle approval pending: check account verification in Paddle and use sandbox while waiting. Synced products don't prove live approval.
+- Paddle approval pending: check account verification in Paddle. Use sandbox only if Helium has enabled it for the organization and it's connected; otherwise use simulation. Synced products don't prove live approval.
 
 ## Quick reference
 
@@ -64,7 +64,7 @@ If you can't open the playbook, give the relevant manual check:
 |------|-----|---------|--------------|---------|
 | Initialize | `Helium.shared.initialize(apiKey:)` | `Helium.initialize(context, apiKey)` | `initialize({ apiKey })` | `HeliumFlutter().initialize(apiKey)` |
 | Present paywall | `Helium.shared.presentPaywall(trigger:)` | `Helium.presentPaywall(trigger)` | `presentUpsell({ triggerName })` | `HeliumFlutter().presentUpsell(context: context, trigger: 'my_paywall')` |
-| Set user ID | `Helium.identify.userId = "id"` | `Helium.identify.setUserId("id")` | `setUserId("id")` | `HeliumFlutter().setUserId("id")` |
+| Set user ID | `Helium.identify.userId = "id"` | `Helium.identify.userId = "id"` | `setUserId("id")` | `HeliumFlutter().setUserId("id")` |
 | Set user traits | `Helium.identify.setUserTraits(traits)` | `Helium.identify.setUserTraits(traits)` | `setUserTraits(traits)` | `HeliumFlutter().setUserTraits(traits)` |
 | Check entitlement | `Helium.entitlements.hasAnyActiveSubscription()` | `Helium.entitlements.hasAnyActiveSubscription()` | `hasAnyActiveSubscription()` | `HeliumFlutter().hasAnyActiveSubscription()` |
 
@@ -72,7 +72,7 @@ If you can't open the playbook, give the relevant manual check:
 
 | Item | Location | Purpose |
 |------|----------|---------|
-| API Key | Settings > Profile | Required for SDK initialization |
+| API Key | Account → API Keys | Required for SDK initialization |
 | Products | Integrations > Products | Sync App Store and Google Play products |
 | Paywalls | Paywalls tab | Design paywall UI and select products |
 | Workflows | Workflows tab | Link triggers to paywalls with targeting |
@@ -128,7 +128,7 @@ If you can't open the playbook, give the relevant manual check:
 
 ### Typical integration workflow
 
-1. **Create Helium account** — Sign up at app.tryhelium.com; find API key in Settings > Profile.
+1. **Create Helium account** — Sign up at app.tryhelium.com; find your API key under **Account → API Keys**.
 
 2. **Sync products** — Go to Integrations > Products; sync App Store and/or Google Play products.
 
@@ -138,9 +138,9 @@ If you can't open the playbook, give the relevant manual check:
 
 5. **Install SDK** — Add Helium package to your project (SPM, CocoaPods, npm, or pub.dev depending on platform).
 
-6. **Initialize SDK** — Call `Helium.initialize(apiKey:)` at app launch (before presenting paywalls).
+6. **Initialize SDK** — On iOS, call `Helium.shared.initialize(apiKey:)` at app launch (before presenting paywalls).
 
-7. **Present paywall** — Call `Helium.presentPaywall(trigger:)` at the point in your app where paywall should appear.
+7. **Present paywall** — On iOS, call `Helium.shared.presentPaywall(trigger:)` where the paywall should appear.
 
 8. **Set up revenue tracking** — Go to Integrations > Revenue; choose one option (App Store Server Notifications, RevenueCat, or Google Play RTDN); configure webhooks.
 

@@ -26,11 +26,11 @@ import App2WebEligibility from "/snippets/app2web-eligibility.mdx";
   </Accordion>
 
   <Accordion title="How do I test my App2Web paywall in my app?" id="test-paywall">
-    Use [App2Web previews](/guides/app2web-previews) to simulate checkout, then follow [Paddle sandbox testing](/guides/app2web-paddle-sandbox-testing) through your real app trigger.
+    Use [App2Web previews](/guides/app2web-previews) to simulate checkout. If Helium has enabled Paddle sandbox for your organization, connect it and follow [Paddle sandbox testing](/guides/app2web-paddle-sandbox-testing) through your real app trigger.
   </Accordion>
 
   <Accordion title="How do I test that entitlements are granted correctly?" id="test-entitlements">
-    Make a [Paddle sandbox purchase](/guides/app2web-paddle-sandbox-testing) through your app's trigger and check that access unlocks when you return. Stop before paying if the sandbox banner is missing.
+    Use an enabled and connected [Paddle sandbox](/guides/app2web-paddle-sandbox-testing) through your app's trigger. Stop before paying if the sandbox banner is missing. If sandbox isn't enabled, simulation can check the flow but not access; a live test needs explicit approval and the **Paddle A2W Eligible** preset. After a test purchase, check that access unlocks when the same user returns.
 
     [App2Web previews](/guides/paywall-previews#app2web-previews) are a quick second check. Simulated purchases don't charge you or grant entitlements.
 

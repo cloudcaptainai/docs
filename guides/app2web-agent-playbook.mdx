@@ -15,8 +15,9 @@ Tool names below are for connected sessions: confirm the organization first. If 
 
 ### Apple purchase sheet instead of a browser
 
-Check the purchase action on the published in-app paywall. It should select the intended web product, not an App Store product.
-Use `get_paywall` to identify the published version and its products; inspect the button action in that version in Dashboard.
+On the installed iOS build, first check whether the SDK showed a fallback paywall. `webCheckoutNoCustomUserId` means a custom user ID was required but not set before presentation. `webCheckoutNotEnabled` means the build didn't enable that payment processor with `enableExternalWebCheckout`.
+
+Then use `get_paywall` to find the published in-app version and inspect the button action in Dashboard. It should purchase the intended web product, not an App Store product.
 
 ### Wrong plan or price, or checkout won't load
 
@@ -34,15 +35,16 @@ Read [Change or remove the link](/guides/build-app2web-paywall#change-or-remove-
 
 Use `get_paywall` and `list_product_buckets` to identify the configured product and catalog price, not the buyer's total. Compare the browser checkout for the buyer's country with [provider currency and tax settings](/web-checkout/overview#troubleshoot-by-symptom); don't assume either caused the difference. Confirm the charge, currency, and tax against a matching **paid** transaction in the intended provider account and mode.
 
-### Hosted paywall missing from the picker
+### Hosted paywall disabled or missing from the picker
 
-1. Check whether the hosted paywall is **published**.
-2. Follow the [hosted paywall steps](/guides/build-app2web-paywall#link-the-hosted-web-paywall): use a web product bucket, publish the hosted paywall, then link it and publish the in-app draft.
-3. Use `get_paywall` to check publication and `list_product_buckets` for compatible provider products.
+- **Listed but disabled:** Read the disabled reason. For a **Draft**, publish the hosted paywall. For a provider mismatch, check that both paywalls use the same web provider.
+- **Not listed:** Check whether the target is archived or was created as an in-app paywall instead of a web paywall.
+
+Use `get_paywall` for publication and archive status, and `list_product_buckets` for provider products. Follow the [hosted paywall steps](/guides/build-app2web-paywall#link-the-hosted-web-paywall) once the target is selectable.
 
 ### Paddle connected, but approval is pending
 
-Check [account verification in Paddle](/guides/paddle-onboarding-guide#1-set-up-your-paddle-account) for requested documents. `list_product_buckets` can confirm products synced, not that the account can take live payments. Use [Paddle sandbox](/guides/app2web-paddle-sandbox-testing) while waiting; check domain approval and the default payment link separately.
+Check [account verification in Paddle](/guides/paddle-onboarding-guide#1-set-up-your-paddle-account) for requested documents. `list_product_buckets` can confirm products synced, not that the account can take live payments. While waiting, use [Paddle sandbox](/guides/app2web-paddle-sandbox-testing) if enabled and connected, or simulation. Check domain approval and the default payment link separately.
 
 ### Was there a charge?
 
@@ -85,7 +87,7 @@ Use the matching [provider portal or refund flow](/web-checkout/overview#manage-
 ## Paywall doesn't appear
 
 1. Run the exact trigger on the installed build. Check that the SDK starts and whether a paywall appears.
-2. In Dashboard, check the published workflow and its first active rule that matches the device. Preview and current settings don't prove what the device got.
+2. In Dashboard, check the workflow's current rules and the first active rule that matches the device. Preview and current settings don't prove what the device got.
 3. Use `list_triggers` for the trigger's workflow ID, `get_workflow` for rule order, `get_targeting` for audience conditions, and `get_paywall` for the published target.
 
 Android uses native app-store purchases. Flutter and React Native support web checkout on iOS, not Android.
@@ -100,7 +102,7 @@ For an in-app second try, use `get_paywall_version_settings` with the published 
 
 Never recommend a live charge without explicit approval. Use simulation instead.
 
-- **[Paddle sandbox](/guides/app2web-paddle-sandbox-testing):** Verify the connected sandbox account for the exact test build. Check the banner before paying. Stop if the banner is missing or Apple Pay declines. No banner doesn't prove the checkout is live. Sandbox doesn't use the live US eligibility preset. A connected live Paddle account isn't necessarily approved.
+- **[Paddle sandbox](/guides/app2web-paddle-sandbox-testing):** Helium must enable sandbox for the organization. Verify the connected sandbox account for the exact test build. Stop if the sandbox banner is missing or Apple Pay declines. If sandbox isn't enabled, use simulation, or get explicit approval for a live test and keep the **Paddle A2W Eligible** preset.
 - **[Stripe](/guides/stripe-onboarding-guide#testing):** Standard App2Web checkout uses live Stripe, even on TestFlight. For Apple Pay, check domain verification in the intended Stripe integration.
 
 ## Setup
@@ -109,7 +111,7 @@ Follow the [App2Web guide](/web-checkout/overview#set-up): connect and sync, pre
 
 ## Data Access
 
-If Data Access is enabled and your connector lists `get_app2web_test_run`, use the exact app bundle ID and a window of up to one hour. Supply the paywall session ID if you know it. Without it, the tool only checks sandbox and debug sessions; confirm any match is yours. Read SDK milestones and provider payment separately. The tool doesn't verify checkout routing or same-user access.
+If Data Access is enabled and your connector lists `get_app2web_test_run`, use the exact app bundle ID and a window of up to one hour. To check a live payment, supply the exact `paywall_session_id`. Without it, the tool only checks sandbox and debug sessions and matches sandbox payments; confirm any match is yours. Read SDK milestones and provider payment separately. The tool doesn't verify checkout routing or same-user access.
 
 Otherwise, if Data Access is enabled, call `describe_data` before `query_data` and filter to this run. If rows are missing, say the result was not observed.
 

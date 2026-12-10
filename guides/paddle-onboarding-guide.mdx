@@ -323,9 +323,9 @@ Set the app user ID before checkout. In the resulting Paddle transaction or subs
 
 ## 7. Test everything
 
-Use the [Paddle sandbox route](/guides/app2web-paddle-sandbox-testing) to prove payment, return, and access without a live charge. Target your in-app App2Web paywall to a `sandbox` or `debug` audience without the live **Paddle eligible users** preset. No sandbox banner means stop before paying.
+If Helium has enabled Paddle sandbox for your organization, connect it and follow the [Paddle sandbox guide](/guides/app2web-paddle-sandbox-testing). Only omit the **Paddle A2W Eligible** preset for the connected sandbox test audience. No sandbox banner means stop before paying.
 
-You can also check the experience via [App2Web previews](/guides/app2web-previews). Check the purchase mode and account before paying: a live checkout charges the payment method even on a test build.
+If sandbox isn't enabled, use **Simulated purchase** in [App2Web previews](/guides/app2web-previews), or get explicit approval for a live test and keep the **Paddle A2W Eligible** preset. Live checkout charges the payment method even on a test build.
 
 - **Purchase:** open a real trigger → browser checkout → purchase → return to the app. Confirm access unlocks in your chosen entitlement system and `hasActivePaddleEntitlement()` returns `true`.
 - **Dismiss or cancel checkout:** return to the expected screen without granting access or showing success.

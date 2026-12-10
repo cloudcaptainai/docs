@@ -31,9 +31,11 @@ Previews [bypass targeting and skip paywall traits](/guides/app2web-previews#wha
 - [ ] Product selection and the web purchase action are separate, so the CTA cannot send the wrong product.
 - [ ] `continue in-app` opens the intended IAP purchase path.
 - [ ] Dismissing or abandoning web checkout returns the user to the expected place without granting access.
-- [ ] For Paddle, use [Paddle sandbox](/guides/app2web-paddle-sandbox-testing). If the sandbox banner is missing, stop before paying.
+- [ ] For Paddle, use [Paddle sandbox](/guides/app2web-paddle-sandbox-testing) if Helium has enabled it and you've connected it. If the sandbox banner is missing, stop before paying. If sandbox isn't enabled, use simulation or get explicit approval for a live test and keep the **Paddle A2W Eligible** preset.
 - [ ] For Stripe, get explicit approval for a [live test](/guides/stripe-onboarding-guide#testing). Debug and TestFlight do not make the charge a test transaction.
 - [ ] Confirm payment in the intended provider account, return to the app, and check access for the same user after reopening.
+- [ ] Confirm the purchase appears in Helium and your connected revenue or entitlement system.
+- [ ] Clean up test purchases in your Paddle dashboard when done.
 
 ## Launch
 

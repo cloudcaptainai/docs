@@ -7,13 +7,11 @@ noindex: true
 
 import App2WebEligibility from "/snippets/app2web-eligibility.mdx";
 
-{/* Unlisted Paddle + Stripe version, linked only from Stripe documentation.
-    The Paddle-only companion is guides/app2web-faq.mdx. Keep shared answers,
-    question IDs in sync; retain the provider-specific links. SDK minimums live
-    only in guides/paywall-previews.mdx. Do not add this page to navigation or
-    link it from shared or Paddle docs. */}
+{/* Keep shared answers and question IDs in sync with guides/app2web-faq.mdx. */}
 
 Integration guides: [Paddle](/guides/paddle-onboarding-guide) / [Stripe](/guides/stripe-onboarding-guide).
+
+Helium must enable Stripe web checkout for your organization. If you don't see the Stripe connection or web paywall linking options, contact Helium.
 
 [Go-live checklist](/guides/app2web-go-live-checklist).
 
@@ -36,7 +34,7 @@ Integration guides: [Paddle](/guides/paddle-onboarding-guide) / [Stripe](/guides
     - **Through your workflow:** target the App2Web paywall to an eligible test audience, then open it through your app's normal trigger.
     - **Triple-tap previews:** in TestFlight, open any Helium paywall, triple-tap anywhere on it, and select your in-app App2Web paywall.
 
-    Check the [purchase mode](/guides/app2web-previews#simulated-and-real-purchases) first. Paddle sandbox is available on supported test builds when connected. A live purchase charges your card and requires explicit approval. Also test through your workflow to check audience targeting.
+    Check the [purchase mode](/guides/app2web-previews#simulated-and-real-purchases) first. Paddle sandbox works on supported test builds only after Helium enables it for your organization and you connect a sandbox account. A live purchase charges your card and requires explicit approval. Also test through your workflow to check audience targeting.
 
     See the [preview guide and SDK requirements](/guides/paywall-previews#app2web-previews) or the full tests for [Paddle](/guides/paddle-onboarding-guide#7-test-everything) / [Stripe](/guides/stripe-onboarding-guide#testing).
   </Accordion>
@@ -44,7 +42,7 @@ Integration guides: [Paddle](/guides/paddle-onboarding-guide) / [Stripe](/guides
   <Accordion title="How do I test that entitlements are granted correctly?" id="test-entitlements">
     Start with [App2Web previews](/guides/paywall-previews#app2web-previews). Simulated purchases don't grant entitlements.
 
-    Then use [Paddle sandbox](/guides/app2web-paddle-sandbox-testing) or an explicitly approved [Stripe live test](/guides/stripe-onboarding-guide#testing) through the real trigger. Verify payment and that the same user gets access when they return. See user-ID setup for [Paddle](/guides/paddle-onboarding-guide#5-add-web-checkout-to-your-app) or [Stripe](/guides/stripe-entitlements).
+    Then use [Paddle sandbox](/guides/app2web-paddle-sandbox-testing) if enabled and connected, or an explicitly approved live test with your provider's eligibility preset. Verify payment and that the same user gets access when they return. See the test steps for [Paddle](/guides/paddle-onboarding-guide#7-test-everything) or [Stripe](/guides/stripe-onboarding-guide#testing).
 
     You can use [Paddle's webhook simulator](https://developer.paddle.com/webhooks/simulator/test-webhooks/) to test delivery separately; it doesn't create a real purchase.
 

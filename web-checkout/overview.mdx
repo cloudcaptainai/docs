@@ -27,7 +27,7 @@ App2Web lets eligible iOS users buy from a web checkout and return to the app wi
     Follow [Paddle onboarding](/guides/paddle-onboarding-guide) for account approval, the default payment link, Apple Pay, connection, and product sync. You're ready when you can select the intended prices in Helium. If you can't, check the account, key, and sync status.
   </Tab>
   <Tab title="Stripe">
-    Follow [Stripe onboarding](/guides/stripe-onboarding-guide) to connect Stripe, verify the Apple Pay domain, and sync prices. You're ready when the domain is verified and you can select the intended prices. If not, check the connected account and sync status.
+    Ask Helium to enable Stripe web checkout for your organization. Then follow [Stripe onboarding](/guides/stripe-onboarding-guide) to connect Stripe, verify the Apple Pay domain, and sync prices. You're ready when the domain is verified and you can select the intended prices.
   </Tab>
 </Tabs>
 
@@ -44,9 +44,11 @@ Use [App2Web previews](/guides/app2web-previews) for a quick UX check, then test
 
 Before testing, confirm the installed app version and build, the Helium organization its API key belongs to, and the payment provider account and mode you intend to use. If your app reads access from another service, check that the build uses the environment that receives the payment webhook. A passing test on a beta build doesn't verify the production build.
 
+Check the [minimum SDK versions for App2Web previews](/guides/paywall-previews#app2web-previews). Paddle sandbox requires [iOS SDK 4.15.0 or later, or a supported wrapper version](/guides/app2web-paddle-sandbox-testing#before-you-start).
+
 <Tabs>
   <Tab title="Paddle">
-    Follow the [Paddle sandbox guide](/guides/app2web-paddle-sandbox-testing). Use the supported test build and sandbox audience without the live US eligibility preset. Check the sandbox banner before paying. If it is missing, stop and check the connected sandbox account, app environment, and product sync. If Apple Pay declines in sandbox, stop and contact Helium; don't switch to a live charge to get past it.
+    If Helium has enabled Paddle sandbox for your organization, follow the [Paddle sandbox guide](/guides/app2web-paddle-sandbox-testing) to connect it and test on a supported build. Only omit the live eligibility preset for the connected sandbox test audience. Stop if the sandbox banner is missing or Apple Pay declines. If sandbox isn't enabled, use **Simulated purchase**, or get explicit approval for a live test and keep the **Paddle A2W Eligible** preset.
   </Tab>
   <Tab title="Stripe">
     Use an eligible internal audience and the [Stripe testing steps](/guides/stripe-onboarding-guide#testing). A debug or TestFlight build can still charge real money. Get explicit approval before the test charge; without it, stop at simulation.
@@ -69,7 +71,7 @@ Use published **in-app** paywalls as experiment variants. Link each web-enabled 
 | --- | --- |
 | **No paywall** | On the exact test build, call the real trigger. Check the workflow assignment, published version, and audience. A configuration download doesn't prove the trigger ran. |
 | **Checkout failed** | Confirm the correct test mode, account and product. If sandbox Apple Pay declined or the sandbox banner is missing, stop. |
-| **Paddle connected, but approval is pending** | Check [Paddle account verification](https://www.paddle.com/help/start/account-verification/what-is-account-verification) and any requested documents. A Helium connection doesn't approve live payments. Use [sandbox](/guides/app2web-paddle-sandbox-testing) while you wait. |
+| **Paddle connected, but approval is pending** | Check [Paddle account verification](https://www.paddle.com/help/start/account-verification/what-is-account-verification) and any requested documents. A Helium connection doesn't approve live payments. Use [sandbox](/guides/app2web-paddle-sandbox-testing) if Helium has enabled it for your organization; otherwise use simulation. |
 | **Paywall missing before sign-in** | By default iOS won't show an App2Web paywall until a custom user ID is set. Set it before presenting. If you deliberately allow purchases before sign-in, [test attaching access to the signed-in account](/guides/paddle-onboarding-guide#7-test-everything) before the user reinstalls or switches devices. |
 | **Wrong currency, tax, or localized price** | Check the exact browser checkout, its linked price, and the buyer's country. Compare [Paddle localized prices](https://developer.paddle.com/build/products/offer-localized-pricing/) and [tax pricing](https://developer.paddle.com/changelog/2025/default-automatic-tax-setting/) or [Stripe local currency settings](https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing) and [tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior) in the account. The catalog price alone doesn't prove what the buyer saw or paid. |
 | **No return to app** | Check whether the provider recorded a transaction, then check the registered return URL and whether the app forwards it to Helium. |

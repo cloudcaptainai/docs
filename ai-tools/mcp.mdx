@@ -408,7 +408,7 @@ During sign-in your client asks for these permissions. Each one unlocks the tool
 
 | Permission | What it unlocks |
 | --- | --- |
-| `org:read` | Who you are, which organization is connected, and SDK diagnostic report explanations |
+| `org:read` | Who you are and which organization is connected |
 | `paywalls:read` | Paywalls, versions, source code, previews, publish history, templates, version settings and Product Buckets |
 | `paywalls:write` | Creating paywalls, uploading assets, and editing and saving paywall drafts |
 | `workflows:read` | Workflows, triggers and targeting |
@@ -493,7 +493,6 @@ Creating paywalls, running edit sessions, uploading assets and saving drafts req
 | `search_docs` | Search results from docs.tryhelium.com |
 | `get_doc` | A full documentation page |
 | `whoami` | The signed-in user, connected organization, roles and granted permissions (scopes) |
-| `explain_diagnostic_report` | Explains a plain-text SDK diagnostic report and suggests a next step. Requires `org:read` and skips dashboard lookups if the report's organization is missing or doesn't match the connection. |
 | `send_feedback` | Sends feedback or a missing-capability report about the Helium MCP server to the Helium team |
 
 ## Good to know

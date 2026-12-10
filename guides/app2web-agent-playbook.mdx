@@ -82,8 +82,6 @@ Use the matching [provider portal or refund flow](/web-checkout/overview#manage-
 
 **Connector errors.** An unclear error doesn't prove the app key expired. Check the connected organization in the MCP client or with `whoami`. Name a missing permission only if the error or `whoami` shows it. Use the [reconnect steps](/ai-tools/mcp#troubleshooting) for a confirmed missing permission. Ask an authorized teammate if needed. Don't ask for keys.
 
-**SDK reports.** Use `explain_diagnostic_report` only if your MCP connector lists it. Put the plain-text report only in `report`, not in `user_query`, call context, or feedback. If its organization is wrong or missing, don't read Dashboard data. Reconnect to the right organization or ask for a fresh report with the organization ID.
-
 ## Paywall doesn't appear
 
 1. Run the exact trigger on the installed build. Check that the SDK starts and whether a paywall appears.

@@ -7,13 +7,15 @@ description: "Copy a diagnostic report and use it to understand why a paywall wa
 
 On iOS and Android, use an SDK version that includes diagnostic reports:
 
-- **If a paywall wasn't shown:** Open **Diagnostic info** in the paywall-not-shown dialog and select **Copy Diagnostic Report**.
+- **If a paywall wasn't shown:** If the paywall-not-shown dialog appears, open **Diagnostic info** and select **Copy Diagnostic Report**. On iOS, the dialog isn't shown in production and can be disabled in TestFlight. On Android, ordinary triggers require a debuggable build. If the dialog is hidden, use the API below.
 - **If a paywall is on screen:** Triple tap it to open [Paywall Previews](/guides/paywall-previews). Select **Diagnostic info**, then **Copy Diagnostic Report**.
-- **From your app code:** Call `Helium.shared.getDiagnosticInfo().report` on iOS or `Helium.getDiagnosticInfo().report` on Android. This captures the current SDK state without attaching a particular paywall.
+- **From your app code:** Call `Helium.shared.getDiagnosticInfo().report` on iOS or Android. This captures the current SDK state without attaching a particular paywall.
 
 ## Report fields
 
 A blank value is printed as `key:`. A field that doesn't apply to the report type may be omitted entirely.
+
+On Android, identity fields can be blank before the SDK initializes. The organization ID can come from SDK identity state even when the device has no fetched config.
 
 | Field | Meaning | Where it comes from | What empty means |
 | --- | --- | --- | --- |
@@ -32,7 +34,7 @@ A blank value is printed as `key:`. A field that doesn't apply to the report typ
 | `thirdPartyAnalyticsAnonymousId` | Anonymous ID used with a third-party analytics integration | SDK identity manager | No anonymous analytics ID is set |
 | `stripeCustomerId` | Stripe customer ID known to the SDK | Stripe checkout integration | No Stripe customer ID is available |
 | `paddleCustomerId` | Paddle customer ID known to the SDK | Paddle checkout integration | No Paddle customer ID is available |
-| `organizationId` | Helium organization associated with the config | SDK's fetched config state | The SDK hasn't captured an organization ID |
+| `organizationId` | Helium organization the SDK is using | SDK's fetched config state, or SDK identity state on Android | The SDK hasn't captured an organization ID |
 | `fetchedConfigId` | ID of the fetched Helium configuration | Helium's config response | No config ID is available |
 | `configStatus` | State of the SDK's config download | SDK config manager | Expected to be present; a value like `notDownloadedYet` is a state, not a blank |
 | `configGeneratedAt` | When Helium generated the configuration the device received | Helium's config response | No config generation time is available |
@@ -84,7 +86,9 @@ Each keyed value stays on one line. For example, the SDK writes a line break in 
 
 ## What to do with it
 
-- **Ask an AI assistant:** Connect the [Helium MCP](/ai-tools/mcp#paywall-diagnostics) to an AI client such as Claude, Cursor, or Codex. Paste the report, or select **Copy prompt for AI** in the SDK and paste the whole prompt. It already asks the assistant to use Helium MCP and the docs and give you a concrete next step.
-- **Ask Helium support:** Send the report in your support channel and say what you expected to see. Share it privately: it can include your app's user ID and purchase identifiers.
+**Share reports privately.** A report can include your app's user IDs and payment-provider identifiers.
 
-The report is a device snapshot. The MCP can check the trigger's current dashboard configuration in the matching organization, but those settings may have changed since the report was made.
+- **Ask an AI assistant:** Connect the [Helium MCP](/ai-tools/mcp#paywall-diagnostics) to an AI client such as Claude, Cursor, or Codex. Paste the report, or select **Copy prompt for AI** in the SDK and paste the whole prompt. The assistant should pass the report text only in the diagnostic tool's `report` input and not repeat report content or identifiers in `user_query`, call context, or feedback.
+- **Ask Helium support:** Send the report in your private support channel and say what you expected to see.
+
+The report is a device snapshot. The MCP can check the trigger's dashboard configuration in the matching organization, but those settings may have changed since the report was made.

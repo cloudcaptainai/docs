@@ -473,9 +473,9 @@ Paste a [diagnostic report](/guides/diagnostic-report) or the prompt from **Copy
 
 | Tool | What it returns |
 | --- | --- |
-| `explain_diagnostic_report` | Parsed report fields, an organization check, config status and age, the trigger's current workflow and paywall information, and a next step for a not-shown reason |
+| `explain_diagnostic_report` | An organization check and, on a match, config status and age, a next step for a not-shown reason, and dashboard details for an unambiguous trigger |
 
-The tool is read-only. It needs `org:read` to verify the report's organization and stops if the organization doesn't match. With `workflows:read` and `paywalls:read`, it can inspect the current dashboard configuration. Without those lookup permissions, it returns the report details it can explain and says which lookup it couldn't make.
+The tool is read-only and needs `org:read` to verify the report's organization. If the organization is missing or doesn't match, it returns only the check result and guidance on what to do next; it doesn't repeat report fields or look up dashboard data. With `workflows:read` and `paywalls:read`, it can show paywalls configured directly on the trigger's workflow. These aren't necessarily reachable and don't prove which variant the device received. If a lookup permission is missing, the tool says which lookup it couldn't make.
 
 ### Experiments
 

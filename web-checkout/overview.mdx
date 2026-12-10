@@ -67,7 +67,11 @@ Follow the [Go-Live Checklist](/guides/app2web-go-live-checklist). Start with a 
 
 ### Recover access after a payment
 
-1. Find the existing transaction in the intended provider account. Check the product and the app user ID attached to the purchase (or `rc_user_id` for RevenueCat), not just the payment email.
+**Was there a charge?** Check for a matching transaction in the intended provider account and mode. A return link, SDK entitlement check, or successful checkout screen doesn't verify a charge. If you can't confirm it, say **Provider payment: not observed.**
+
+**Already paid but still locked?** If payment is established, start with that user's entitlement in the environment the installed build uses. If you can't verify it, say **Same-user access: not observed.** Don't retry the purchase.
+
+1. Use the existing transaction in the intended provider account. Check the product and the app user ID attached to the purchase (or `rc_user_id` for RevenueCat), not just the payment email.
 2. Compare that ID with the signed-in user's ID in the installed build. If the user bought before signing in or switched accounts, check access under the original account first. If the IDs differ and the purchase belongs to the signed-in user, use your entitlement system's account recovery process rather than asking the user to buy again.
 3. If the IDs match, check that the webhook reached the right environment and that the product unlocks the expected access tier. Reopen the app as that same user and confirm access.
 

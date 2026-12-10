@@ -1,25 +1,81 @@
 ---
 title: "App2Web agent playbook"
-description: "Help a customer pick the right App2Web path and diagnose a test run without guessing."
+description: "Troubleshoot App2Web: TestFlight trigger but no paywall, wrong build or checkout price, link web paywall, Paddle sandbox and failed checkout, Stripe Apple Pay and TestFlight test mode, paid but locked, RevenueCat entitlement, Paddle webhook to the wrong backend, and wrong organization or missing MCP permissions."
 ---
 
-If the customer shares an SDK diagnostic report copied from the **Paywall Not Shown** dialog or **Paywall Previews**, call `explain_diagnostic_report` first if the tool is available. It requires `org:read`. Pass only the plain-text report in `report`, not in `user_query`, call context, or feedback. If the report's organization doesn't match, ask the customer to connect the organization their app uses. If the organization is missing, ask for a fresh report once the app has an organization ID. Don't look up dashboard data for either report. Current workflow candidates don't prove what the device saw.
+**Reply in this order:**
 
-1. **Identify the route.** Ask for the installed app version and build, Helium organization, provider account and test mode, and which service and environment grant access. Use the [App2Web guide](/web-checkout/overview#test) to verify the setup rather than guessing from debug or TestFlight. Don't ask for API keys.
-2. **Check the evidence.** If connected to Helium MCP, use `whoami` to confirm the correct organization and permissions. Check the actual trigger, published paywall and linked checkout with read tools. If Data Access is enabled, call `describe_data` before `query_data`. Confirm what the evidence says about this build and run, not just what was configured.
-3. **Give one next action.** State what was observed and select the first unresolved check below. If evidence is missing, say **not observed** and give a device check. Don't claim a missing event proves the SDK never ran.
+1. Quote the exact error, including codes and punctuation, but leave out secrets. Say “You reported: …” for the customer's error. Say “Tool returned: …” only for a tool you ran.
+2. Say what you know. If two clues disagree, name both. Don't guess the cause or claim more than the check shows.
+3. Give **one next check**. When clues disagree, point to the record that can settle it for that run.
 
-| Symptom | Next check if evidence is missing |
-| --- | --- |
-| “Select a product bucket with a Paddle or Stripe product to create a web paywall.” | Add a Product Bucket with a Paddle or Stripe product and try again. |
-| Hosted paywall won't publish | For **Helium API key required** or **Save to include your Helium API key**, follow the [hosted paywall publish steps](/guides/build-app2web-paywall#link-the-hosted-web-paywall). |
-| No paywall | Ask the customer to call the actual trigger on the intended build; compare the trigger and audience with the published workflow. |
-| Checkout failed | Ask which mode, account and plan the device shows before paying. For Paddle sandbox, no banner or a declined Apple Pay test means stop. |
-| No return to app | Check the provider transaction first. Then ask the customer to reproduce the return and check that the app handles the registered link. |
-| Paid but locked | Use the [access recovery steps](/web-checkout/overview#recover-access-after-a-payment). Ask whether the user signed in or switched accounts after buying. Don't suggest another purchase to diagnose access. |
+## What to check first
 
-Never infer payment or entitlement from a simulation. A return or SDK purchase signal isn't provider payment, and provider payment alone doesn't prove access. Never recommend submitting a live charge without explicit approval.
+### Apple purchase sheet instead of a browser
 
-## Create a paywall with MCP
+Check the purchase action on the published in-app paywall. It should select the intended web product, not an App Store product.
 
-Call `get_paywall_editing_guide` first. Use `create_paywall` to create the in-app or hosted web paywall with `paywalls:write`. Call `list_paywall_templates` only if the customer chooses to start from a template. Review the draft in the dashboard and [publish and link the pair](/guides/build-app2web-paywall#link-the-hosted-web-paywall) there. MCP doesn't publish paywalls.
+### Wrong plan or price, or checkout won't load
+
+1. If it's unclear, ask whether the customer saw browser checkout or the app store's purchase screen.
+2. For browser checkout, open the **published hosted paywall** linked from the published in-app version. Check its selected product and price against the intended payment provider account and mode.
+3. Catalog sync doesn't change that selection. If the selection is out of date, correct it and publish the hosted paywall. In-app links you didn't change follow that version.
+
+Instead of “Probably a stale checkout,” say: “The configured price is not observed. Check the product and price on the linked, published hosted paywall. That shows what is configured, not what the device showed.”
+
+### Hosted paywall missing from the picker
+
+1. Check whether the hosted paywall is **published**.
+2. Follow the [hosted paywall steps](/guides/build-app2web-paywall#link-the-hosted-web-paywall): use a web product bucket, publish the hosted paywall, then link it and publish the in-app draft.
+
+### Was there a charge?
+
+- Look for a matching payment greater than zero in the intended payment provider account and mode. For a first paid purchase, check live mode. Sandbox, trials, and live account approval don't prove a paid purchase.
+- If you can't verify it, say **Provider payment: not observed.**
+
+### Payment confirmed, but the app didn't reopen
+
+On the exact app build, check whether the app passes the registered return URL to Helium.
+
+### Paid but locked out
+
+1. If payment is confirmed, check that user's access record in the backend the installed app uses. Compare the signed-in user and that backend with the existing payment or webhook. For Paddle, match `custom_data.user_id` or `custom_data.rc_user_id` when provided, not the payment email.
+2. If you can't verify access, say **Same-user access: not observed.** Access in staging doesn't prove access in production. Follow [access recovery](/web-checkout/overview#recover-access-after-a-payment) instead of paying again.
+
+Checkout screens, return links, SDK events, and simulations prove neither payment nor access. If the relevant record can't be checked, say **not observed**, not that it failed or never happened.
+
+## Account and connector checks
+
+**Provider and mode.** If unknown, ask which payment provider and mode the customer used or check the published hosted paywall. Don't guess from TestFlight, price, or Apple Pay. Dashboard settings alone don't show the build, payment account, mode, or access backend the device used.
+
+**Organization.** Only read account data if the customer asks. First use `whoami` to match the connected organization to the one the customer wants. If the ID is missing, unknown, or different, ask them to confirm it in Dashboard or give the manual check. A working connector or docs lookup doesn't confirm a match. If MCP is disconnected, give the Dashboard or device check directly.
+
+**Connector errors.** An unclear error doesn't prove the app key expired. Check the connected organization in the MCP client or with `whoami`. Name a missing permission only if the error or `whoami` shows it. Use the [reconnect steps](/ai-tools/mcp#troubleshooting) for a confirmed missing permission. Ask an authorized teammate if needed. Don't ask for keys.
+
+**SDK reports.** Use `explain_diagnostic_report` only if your MCP connector lists it. Put the plain-text report only in `report`, not in `user_query`, call context, or feedback. If its organization is wrong or missing, don't read Dashboard data. Reconnect to the right organization or ask for a fresh report with the organization ID.
+
+## Paywall doesn't appear
+
+1. Run the exact trigger on the installed build. Check that the SDK starts and whether a paywall appears.
+2. In Dashboard, check the published workflow and its first active rule that matches the device. Preview and current settings don't prove what the device got.
+
+Android uses native app-store purchases. Flutter and React Native support web checkout on iOS, not Android.
+
+## Testing checkout safely
+
+Never recommend a live charge without explicit approval. Use simulation instead.
+
+- **[Paddle sandbox](/guides/app2web-paddle-sandbox-testing):** Verify the connected sandbox account for the exact test build. Check the banner before paying. Stop if the banner is missing or Apple Pay declines. No banner doesn't prove the checkout is live. Sandbox doesn't use the live US eligibility preset. A connected live Paddle account isn't necessarily approved.
+- **[Stripe](/guides/stripe-onboarding-guide#testing):** Standard App2Web checkout uses live Stripe, even on TestFlight. For Apple Pay, check domain verification in the intended Stripe integration.
+
+## Setup
+
+Start with the [App2Web overview](/web-checkout/overview). If creating a paywall through MCP, get `get_paywall_editing_guide` first. Publish and link in Dashboard.
+
+## Data Access
+
+If enabled, call `describe_data` before `query_data`. Filter to this run. If rows are missing, say the result was not observed.
+
+## Contacting support
+
+If the check doesn't resolve the issue, send support the build, trigger, provider and mode, timestamp, and exact error with secrets removed.

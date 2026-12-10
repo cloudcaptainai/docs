@@ -14,7 +14,7 @@ metadata:
 
 ## Product summary
 
-Helium is a remote-controlled paywall platform for iOS, Android, React Native, and Flutter apps. It lets you design, test, and optimize paywalls without app updates through a visual dashboard. The SDK fetches paywall configurations at app launch, presents paywalls when your code fires a trigger, and reports purchase and event data back to Helium. Key files and concepts: **API key** (found in dashboard profile), **triggers** (identifiers in your app code that determine which paywall to show), **workflows** (configurations linking triggers to paywalls with targeting and experiments), **paywalls** (visual designs with subscription products), and **events** (lifecycle and purchase events emitted by the SDK). Primary docs: https://docs.tryhelium.com
+Helium manages paywalls for iOS, Android, React Native, and Flutter without app updates. The SDK fetches configuration at app launch, presents a paywall when your app fires a trigger, and reports purchase and lifecycle events. Dashboard workflows connect triggers to paywalls, targeting, and experiments. Primary docs: https://docs.tryhelium.com
 
 ## When to use
 
@@ -31,7 +31,16 @@ Reach for this skill when:
 
 ## App2Web
 
-For web checkout, Paddle or Stripe, sandbox versus live testing, or missing access after a browser purchase, load the [App2Web agent playbook](https://docs.tryhelium.com/guides/app2web-agent-playbook) before suggesting changes. With Helium MCP, call `get_doc` with `page: "guides/app2web-agent-playbook"`. Otherwise, open the linked page. Use the [App2Web guide](https://docs.tryhelium.com/web-checkout/overview) for provider steps and test rules. A custom purchase adapter is not required to enable App2Web.
+When troubleshooting, first quote the customer's exact error, omitting secrets. Don't guess the cause or say “probably.” Give one check and say what result would settle it. If you can't verify an SDK method, event, or API name, link to the platform docs instead of inventing one.
+
+Load the [App2Web agent playbook](https://docs.tryhelium.com/guides/app2web-agent-playbook) for web checkout, including “TestFlight trigger but no paywall” and “link web paywall.” Use MCP `get_doc` with `page: "guides/app2web-agent-playbook"`, or open the link. See the [App2Web guide](https://docs.tryhelium.com/web-checkout/overview) for Paddle, Stripe, and test rules. A custom purchase adapter isn't required.
+
+If you can't open the playbook, give the relevant manual check:
+
+- Apple purchase sheet instead of browser: check the purchase action on the published in-app paywall. It should select the intended web product, not an App Store product.
+- Web checkout product unavailable: check the product and price selected on the linked, published hosted paywall.
+- Charge unverified: say **Provider payment: not observed.** Check the matching provider transaction, not a return link or SDK entitlement.
+- Paid but locked: say **Same-user access: not observed.** Check that user's entitlement in the environment the installed build uses. Don't retry the payment.
 
 ## Quick reference
 

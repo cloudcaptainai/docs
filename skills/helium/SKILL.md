@@ -31,7 +31,7 @@ Reach for this skill when:
 
 ## App2Web
 
-When troubleshooting, first quote the customer's exact error, omitting secrets. Don't guess the cause or say “probably.” Give one check and say what result would settle it. If you can't verify an SDK method, event, or API name, link to the platform docs instead of inventing one.
+When troubleshooting, first copy the full error verbatim, including codes and punctuation. Redact secrets but don't shorten the rest. Don't guess the cause or say “probably.” Give one check and say what result would settle it. If you can't verify an SDK method, event, or API name, link to the platform docs instead of inventing one.
 
 Load the [App2Web agent playbook](https://docs.tryhelium.com/guides/app2web-agent-playbook) for web checkout setup and symptoms, including missing paywalls before sign-in, provider approval, localized prices, experiments and second try, subscription management, and restoring access. Use MCP `get_doc` with `page: "guides/app2web-agent-playbook"`, or open the link. Use the [App2Web guide](https://docs.tryhelium.com/web-checkout/overview) for the setup order and manual checks if the playbook is unavailable. Only use tools listed by the connector and confirm the organization before reading account data.
 
@@ -41,6 +41,9 @@ If you can't open the playbook, give the relevant manual check:
 - Web checkout product unavailable: check the product and price selected on the linked, published hosted paywall.
 - Charge unverified: say **Provider payment: not observed.** Check the matching provider transaction, not a return link or SDK entitlement.
 - Paid but locked: say **Same-user access: not observed.** Check that user's entitlement in the environment the installed build uses. Don't retry the payment.
+- Manage, cancel, or refund: use the matching provider portal or ask authorized support to check the original transaction. Verify the cancellation date, refund status, and app access separately.
+- Restore after reinstall or purchase before sign-in: match the original purchase to the signed-in app account and check its entitlement. Native restore doesn't verify web access. If you can't check access, say **Same-user access: not observed.** Don't pay again.
+- Paddle approval pending: check account verification in Paddle and use sandbox while waiting. Synced products don't prove live approval.
 
 ## Quick reference
 

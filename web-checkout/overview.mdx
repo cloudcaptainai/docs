@@ -77,7 +77,7 @@ Use published **in-app** paywalls as experiment variants. Link each web-enabled 
 
 ### Manage, cancel, or refund a web subscription
 
-Send customers to the matching [Paddle](https://developer.paddle.com/build/customers/integrate-customer-portal/) or [Stripe](https://docs.stripe.com/customer-management) portal to manage a web subscription. For cancellations scheduled at period end, verify the effective date in the provider and check it against app access. A refund is separate: have authorized support use the original [Paddle transaction](https://developer.paddle.com/build/transactions/create-transaction-adjustments/) or [Stripe payment](https://docs.stripe.com/refunds), then verify both the subscription and access status.
+Send customers to the matching [Paddle](https://developer.paddle.com/build/customers/integrate-customer-portal/) or [Stripe](https://docs.stripe.com/customer-management) portal to manage a web subscription. Check the cancellation's effective date with the provider and the app entitlement separately before changing access. The provider's date doesn't tell you when the app removes access. A refund is separate: have authorized support use the original [Paddle transaction](https://developer.paddle.com/build/transactions/create-transaction-adjustments/) or [Stripe payment](https://docs.stripe.com/refunds), then verify both the subscription and access status.
 
 ### Recover access after a payment
 

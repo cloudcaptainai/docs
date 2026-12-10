@@ -70,11 +70,13 @@ Never recommend a live charge without explicit approval. Use simulation instead.
 
 ## Setup
 
-Start with the [App2Web overview](/web-checkout/overview). If creating a paywall through MCP, get `get_paywall_editing_guide` first. Publish and link in Dashboard.
+Start with the [App2Web overview](/web-checkout/overview). Before creating or editing a paywall through MCP, call `get_paywall_editing_guide`. If your connector supports editing web paywall links, it can stage the link in a draft. Only publishing in Dashboard changes live checkout.
 
 ## Data Access
 
-If enabled, call `describe_data` before `query_data`. Filter to this run. If rows are missing, say the result was not observed.
+If Data Access is enabled and your connector lists `get_app2web_test_run`, use the exact app ID and a window of up to one hour. Supply the paywall session ID if you know it. Without it, the tool only checks sandbox and debug sessions; confirm any match is yours. Read SDK milestones and provider payment separately. The tool doesn't verify checkout routing or same-user access.
+
+Otherwise, if Data Access is enabled, call `describe_data` before `query_data` and filter to this run. If rows are missing, say the result was not observed.
 
 ## Contacting support
 

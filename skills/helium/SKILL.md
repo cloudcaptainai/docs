@@ -58,7 +58,7 @@ If you can't open the playbook, give the relevant manual check:
 | Task | iOS | Android | React Native | Flutter |
 |------|-----|---------|--------------|---------|
 | Initialize | `Helium.shared.initialize(apiKey:)` | `Helium.initialize(context, apiKey)` | `initialize({ apiKey })` | `HeliumFlutter().initialize(apiKey)` |
-| Present paywall | `Helium.shared.presentPaywall(trigger:)` | `Helium.presentPaywall(trigger)` | `presentUpsell({ triggerName })` | `HeliumFlutter().presentUpsell(trigger)` |
+| Present paywall | `Helium.shared.presentPaywall(trigger:)` | `Helium.presentPaywall(trigger)` | `presentUpsell({ triggerName })` | `HeliumFlutter().presentUpsell(context: context, trigger: 'my_paywall')` |
 | Set user ID | `Helium.identify.userId = "id"` | `Helium.identify.setUserId("id")` | `setUserId("id")` | `HeliumFlutter().setUserId("id")` |
 | Set user traits | `Helium.identify.setUserTraits(traits)` | `Helium.identify.setUserTraits(traits)` | `setUserTraits(traits)` | `HeliumFlutter().setUserTraits(traits)` |
 | Check entitlement | `Helium.entitlements.hasAnyActiveSubscription()` | `Helium.entitlements.hasAnyActiveSubscription()` | `hasAnyActiveSubscription()` | `HeliumFlutter().hasAnyActiveSubscription()` |

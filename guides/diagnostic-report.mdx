@@ -91,4 +91,6 @@ Each keyed value stays on one line. For example, the SDK writes a line break in 
 - **Ask an AI assistant:** Connect the [Helium MCP](/ai-tools/mcp#paywall-diagnostics) to an AI client such as Claude, Cursor, or Codex. Paste the report, or select **Copy prompt for AI** in the SDK and paste the whole prompt. The assistant should pass the report text only in the diagnostic tool's `report` input and not repeat report content or identifiers in `user_query`, call context, or feedback.
 - **Ask Helium support:** Send the report in your private support channel and say what you expected to see.
 
-The report is a device snapshot. The MCP can check the trigger's dashboard configuration in the matching organization, but those settings may have changed since the report was made.
+The report is a device snapshot. The MCP estimates config age using the device clock, so changing that clock can affect the estimate. With a matching organization, the tool can check the trigger's workflow and configured paywalls, but those settings may have changed since capture. A built-in Paywall Previews trigger isn't an app workflow trigger; the tool labels it as a preview and doesn't look it up.
+
+If the organization ID is missing, the tool can still explain the SDK reason without returning identifiers or looking up dashboard data. iOS hides identifiers in production not-shown reports, and the organization can be unknown before any config loads.

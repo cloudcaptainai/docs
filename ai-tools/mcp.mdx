@@ -473,9 +473,11 @@ Paste a [diagnostic report](/guides/diagnostic-report) or the prompt from **Copy
 
 | Tool | What it returns |
 | --- | --- |
-| `explain_diagnostic_report` | An organization check and, on a match, config status and age, a next step for a not-shown reason, and dashboard details for an unambiguous trigger |
+| `explain_diagnostic_report` | An organization check; the SDK reason, category, and next step when available and the organization isn't mismatched; and, on a match, config status and age plus any dashboard details the tool could verify |
 
-The tool is read-only and needs `org:read` to verify the report's organization. If the organization is missing or doesn't match, it returns only the check result and guidance on what to do next; it doesn't repeat report fields or look up dashboard data. With `workflows:read` and `paywalls:read`, it can show paywalls configured directly on the trigger's workflow. These aren't necessarily reachable and don't prove which variant the device received. If a lookup permission is missing, the tool says which lookup it couldn't make.
+The tool is read-only and needs `org:read` to verify the report's organization. If the organization is missing, the tool still explains the SDK reason when present, without returning identifiers or looking up dashboard data. If the organization doesn't match, it returns only the check result and reconnect guidance.
+
+With a matching organization, config age uses the device clock at capture and can be affected by clock skew. The built-in Paywall Previews triggers return `preview_trigger` instead of a workflow lookup. For other unambiguous triggers, `workflows:read` and `paywalls:read` let the tool show the workflow and its directly configured paywalls. These aren't necessarily reachable and don't prove which variant the device received. If a lookup permission is missing, the tool says which lookup it couldn't make.
 
 ### Experiments
 

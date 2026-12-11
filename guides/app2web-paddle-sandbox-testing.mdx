@@ -10,6 +10,7 @@ Connect a Paddle sandbox account once, then buy your own App2Web subscription on
 
 ## Before you start
 
+- [ ] Helium has enabled Paddle sandbox for your organization. If the **Sandbox** tab is missing, ask Helium to enable it. Until then, use [Simulated purchase](/guides/app2web-previews#simulated-and-real-purchases), or get explicit approval for a live test and keep the **Paddle A2W Eligible** preset.
 - [ ] Your live Paddle account is connected to Helium. If not, follow the [Paddle onboarding guide](/guides/paddle-onboarding-guide) first.
 - [ ] Your app runs Helium iOS SDK 4.15.0 or later (React Native 3.1.15, Expo 3.6.6, Flutter 3.3.16).
 - [ ] You have a [Paddle sandbox account](https://developer.paddle.com/build/tools/sandbox). It is free and separate from your live account.
@@ -57,19 +58,22 @@ After you change your catalog in Paddle, click **Sync products** on the **Produc
 
 Using RevenueCat or your own entitlement system? Connect it to your Paddle sandbox account too, before you test. Helium only sets up its own webhook, so otherwise access won't unlock in your system after a purchase. For RevenueCat, import the sandbox copies and attach them to your entitlements, as in the [RevenueCat setup](/guides/paddle-onboarding-guide#6-configure-your-entitlements).
 
+Check which app backend the test build talks to. That backend must process your sandbox webhook and grant access for the test user. A passing purchase on a beta backend doesn't verify the build that points at production.
+
 ## 3. Show your App2Web paywall on a test build
 
 Two ways to show it:
 
 - **A test audience.** Create an audience with the `sandbox` or `debug` app environment and target your App2Web paywall to it. Leave out the **Paddle A2W Eligible** preset: it requires US users, and sandbox builds don't.
-- **Paywall previews.** In your test build, [triple-tap any Helium paywall](/guides/paywall-previews#preview-paywalls-from-your-app) and pick your App2Web paywall. Choose **Sandbox purchase**, the default when a sandbox account is connected. Previews that include a Stripe checkout keep the [regional rules](/guides/app2web-previews#purchase-eligibility).
+- **Paywall previews.** In your test build, [triple-tap any Helium paywall](/guides/paywall-previews#preview-paywalls-from-your-app) and pick your App2Web paywall. Choose **Real purchase** if available, then verify the Paddle sandbox banner before paying. Preview settings do not switch provider accounts. Previews that include a Stripe checkout keep the [regional rules](/guides/app2web-previews#purchase-eligibility); if previews force simulation, use the test audience and call the real trigger instead.
 
 ## 4. Make a test purchase
 
 1. On your iPhone, open your App2Web paywall, from your app or from Paywall previews, and tap through to the web checkout.
    Close the checkout once and check that the app returns to the paywall without granting access, then open it again.
-2. Check for the banner at the top of the checkout saying purchases go through your Paddle sandbox account. If there's no banner, stop: that checkout uses your live account and charges real money. See [Troubleshooting](#troubleshooting).
+2. Check for the banner at the top of the checkout saying purchases go through your Paddle sandbox account. If there's no banner, stop before paying. The missing banner doesn't confirm which account this checkout uses. Verify the sandbox connection and the build you're testing before continuing. Live checkout charges real money. See [Troubleshooting](#troubleshooting).
 3. Pay with Apple Pay using your real card. Sandbox Apple Pay payments are [not charged](https://developer.paddle.com/concepts/payment-methods/apple-pay).
+   If Apple Pay declines in sandbox, stop and contact Helium.
 4. Return to the app.
 
 <Frame>

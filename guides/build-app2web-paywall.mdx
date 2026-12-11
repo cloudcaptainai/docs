@@ -16,9 +16,12 @@ To open the web paywall, add a **purchase action for a web product to the in-app
 
 ## Link the hosted web paywall
 
-1. Create and link the hosted paywall. Use your web provider's products, with matching initial selections on both screens.
+1. Create the hosted paywall with at least one Product Bucket containing a Paddle or Stripe product. Helium rejects creation without one. Match the initial selections on both screens.
 2. Match your IAP layout, leaving space for browser controls and disclosures. Use **Back** to dismiss; keep restore actions in-app.
-3. Publish both paywalls. Target the **in-app** paywall to eligible users; hosted paywalls cannot be targeted or added to experiments directly.
+3. Publish the hosted paywall. In your in-app paywall draft, choose **Link Web Paywall** and select the published hosted paywall.
+4. Publish the in-app paywall and target it to eligible users in your workflow. Hosted paywalls cannot be targeted or added to experiments directly.
+
+The hosted paywall must be saved with a Helium API key before you can publish it. If you see **Helium API key required**, an organization admin can click **Go to API Keys** or open [Account → API Keys](https://app.tryhelium.com/profile#api-keys) and choose **New API Key**. If you see **Save to include your Helium API key**, the key already exists but the saved version doesn't include it. In either case, save the paywall again before publishing.
 
 Dismissing the hosted web paywall or completing a subscription returns the user to your app.
 
@@ -27,5 +30,18 @@ Dismissing the hosted web paywall or completing a subscription returns the user 
   - Keep custom logic in-app; hosted paywalls have limited variable, payload, and localization support.
   - Check [names and pricing](/guides/app2web-faq#checkout-appearance) in the payment sheet.
 </Accordion>
+
+## Change or remove the link
+
+Open the **in-app** paywall in the editor and switch to a draft. In **Paywall Settings → Web paywall**:
+
+- **Swap:** Click the chevron labeled **Choose a different web paywall**. In **Select Web Paywall**, select the replacement and click **Link**. In **Change Web Paywall Link**, review the old and new paywalls, then click **Change Link**.
+- **Unlink:** Click the **X** labeled **Unlink web paywall**. It removes the draft link immediately without a confirmation.
+
+Both actions change only the draft. The published link stays in effect until you publish the in-app draft.
+
+An unpublished, archived, or product-incompatible checkout can't be selected. Publish the replacement first and use the same web provider on both paywalls. Publishing rejects a draft that mixes Stripe and Paddle products. If the draft uses Paddle as its only web provider, link a compatible published replacement before you publish it.
+
+**With MCP:** If your connector's `get_paywall_editing_guide` describes web link editing, use `list_web_paywall_candidates` in the edit session to pick a target. Set `settings.web_paywall` with `update_paywall_edit_session` to link or swap, or set it to `null` to unlink. For unlinking, optionally pass the current linked ID as `confirm_unlink_web_paywall_id` to refuse the unlink if the draft link has changed. Save with `save_paywall_edit_session`, then publish the draft in Dashboard.
 
 Next: [Go-live checklist](/guides/app2web-go-live-checklist) / [Evaluate your experiment](/guides/app2web-faq#experiment-results).

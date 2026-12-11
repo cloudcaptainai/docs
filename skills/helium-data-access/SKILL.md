@@ -75,6 +75,8 @@ Queries can run for 300 seconds, read 20 GB, use 8 GB of memory and return 1,000
 
 ## Investigation recipes
 
+- **App2Web test run:** Start with the [App2Web agent playbook](https://docs.tryhelium.com/guides/app2web-agent-playbook). Filter `events` by a bounded test window, matching session or trigger, and the actual app environment (including debug or sandbox for this check). Use `revenue` for provider evidence when available, matching the tester's checkout environment. For a Paddle sandbox test, use `environment = 'SANDBOX'` instead of the default production-only filter. This exception applies only to this test-run check, not to revenue reporting. If there's no matching event, say **not observed**. SDK purchase success doesn't prove payment or access.
+
 - [Revenue changed](references/revenue-change.md): revenue or proceeds went up or down and you need to know why.
 - [Experiment results](references/experiment-results.md): compare variants on allocation, conversion and revenue.
 - [Trial conversion](references/trial-conversion.md): how many trials convert to paid, by cohort and segment.

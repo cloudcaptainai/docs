@@ -46,9 +46,13 @@ Use it when an agent needs grounded answers about Helium's SDKs or dashboard. Fo
 
 The [Helium MCP server](/ai-tools/mcp) at `https://app.tryhelium.com/api/mcp` connects an agent to your dashboard: read paywalls, workflows, triggers, targeting, experiments, metrics and docs, and [create or edit paywall drafts](/ai-tools/mcp#create-and-edit-paywalls) with live previews (publishing stays in the dashboard). Sign-in happens in the browser when the client first connects.
 
+For web checkout, ask your agent to load the [App2Web playbook](/guides/app2web-agent-playbook).
+
 ## Agent skills
 
 Skills are installable instruction packs for coding agents such as Claude Code, Codex and Cursor. Install these two skills from GitHub:
+
+- [`helium`](https://github.com/cloudcaptainai/docs/tree/main/skills/helium): where to start for SDK integration and Dashboard setup, including the App2Web playbook. Install with `npx skills add cloudcaptainai/docs --skill helium`.
 
 - [`helium-data-access`](/data-access/agent-skill): how to answer questions about your Helium data with the Data Access API: which tables to use, which filters to always apply, and recipes for common investigations.
 - [`helium-diagnostics`](/guides/diagnostic-report): how to read a paywall diagnostic report, check dashboard configuration with the Helium MCP, and recommend a next step.

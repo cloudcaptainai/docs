@@ -40,6 +40,43 @@ Available on iOS with these minimum SDK versions:
 
 Previewing an App2Web paywall runs the full app-to-web checkout flow. Real purchases require an [eligible US device](/guides/app2web-previews#purchase-eligibility); other devices simulate purchases. See [App2Web Paywall Previews](/guides/app2web-previews).
 
+## Diagnostic info
+
+Diagnostic info collects the identifiers Helium support needs to find a device's requests. It includes user and session IDs, the fetched config ID, and app and SDK versions. Copy it when you report a problem to Helium support or ask an AI tool why a paywall did or didn't show. Diagnostic info is available in the iOS SDK.
+
+### Open diagnostic info on device
+
+In Paywall Previews, triple tap a paywall and select **Diagnostic info** at the top of the paywall list. The screen groups values under Current paywall, User, Config, App, and SDK. Current paywall describes the paywall you opened Paywall Previews from.
+
+When a trigger fires but no paywall appears in a debug or TestFlight build, the SDK opens a sheet that explains why. Its **Diagnostic info** section shows a short summary of IDs. Tap the section header to show every group. To stop the sheet from opening, set `Helium.config.paywallNotShownDiagnosticDisplayEnabled` to `false`.
+
+Tap any row to copy its value. Both surfaces have these buttons:
+
+- **Copy Diagnostic Report** copies every value as plain text, one `key: value` per line, for a support message.
+- **Copy prompt for AI** copies the report inside a prompt that asks your AI tool to explain the result and suggest the next step. Paste it into an AI tool connected to the [Helium MCP server](/ai-tools/mcp), which can look up your paywalls, workflows, and targeting.
+
+<Warning>
+  Copied reports and prompts contain account and payment IDs, such as `userId`, `appAccountToken`, and Stripe and Paddle customer IDs. Share them only in private channels. Text you copy is also available on your other Apple devices through Universal Clipboard.
+</Warning>
+
+On production release builds, the **Diagnostic info** entry is hidden from Paywall Previews, even when production previews are enabled.
+
+### Read diagnostic info in code
+
+To attach the same identifiers to your own in-app feedback or support flow, call `Helium.shared.getDiagnosticInfo()`. It works on every build, including production, and before `initialize`. Before the config downloads, the config fields are empty.
+
+```swift
+let info = Helium.shared.getDiagnosticInfo()
+
+let userId = info.userId
+let configId = info.fetchedConfigId
+
+// The full plain-text report, the same text as Copy Diagnostic Report
+let report = info.report
+```
+
+`HeliumDiagnosticInfo` is `Codable`, so you can also encode it as JSON for a feedback payload. It contains the same account and payment IDs as the on-device report.
+
 ## Preview Paywalls from the Helium App (coming soon)
 
 _Not yet available._

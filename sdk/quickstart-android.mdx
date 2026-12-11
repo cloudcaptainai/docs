@@ -440,10 +440,10 @@ interface HeliumPaywallDelegate {
 
 ### getDiagnosticInfo()
 
-Call `Helium.shared.getDiagnosticInfo()` to get a `HeliumDiagnosticInfo` snapshot of SDK, app, identity, and config state. Use `report` for the plain-text version.
+Call `Helium.getDiagnosticInfo()` to get a `HeliumDiagnosticInfo` snapshot of SDK, app, identity, and config state. Use `report` for the plain-text version.
 
 ```kotlin
-val report = Helium.shared.getDiagnosticInfo().report
+val report = Helium.getDiagnosticInfo().report
 ```
 
 See the [diagnostic report fields](/guides/diagnostic-report#report-fields).

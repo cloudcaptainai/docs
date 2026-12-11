@@ -9,7 +9,7 @@ On iOS and Android, use an SDK version that includes diagnostic reports:
 
 - **If a paywall wasn't shown:** If the paywall-not-shown dialog appears, open **Diagnostic info** and select **Copy Diagnostic Report**. On iOS, the dialog isn't shown in production and can be disabled in TestFlight. On Android, ordinary triggers require a debuggable build. If the dialog is hidden, use the API below.
 - **If a paywall is on screen:** Triple tap it to open [Paywall Previews](/guides/paywall-previews). Select **Diagnostic info**, then **Copy Diagnostic Report**.
-- **From your app code:** Call `Helium.shared.getDiagnosticInfo().report` on iOS or Android. This captures the current SDK state without attaching a particular paywall.
+- **From your app code:** Call `Helium.shared.getDiagnosticInfo().report` on iOS or `Helium.getDiagnosticInfo().report` on Android. This captures the current SDK state without attaching a particular paywall.
 
 ## Report fields
 

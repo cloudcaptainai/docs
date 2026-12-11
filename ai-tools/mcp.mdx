@@ -477,7 +477,7 @@ Paste a [diagnostic report](/guides/diagnostic-report) or the prompt from **Copy
 
 The tool is read-only and needs `org:read` to verify the report's organization. If the organization is missing, the tool still explains the SDK reason when present, without returning identifiers or looking up dashboard data. If the organization doesn't match, it returns only the check result and reconnect guidance.
 
-With a matching organization, config age uses the device clock at capture and can be affected by clock skew. The built-in Paywall Previews triggers return `preview_trigger` instead of a workflow lookup. For other unambiguous triggers, `workflows:read` and `paywalls:read` let the tool show the workflow and its directly configured paywalls. These aren't necessarily reachable and don't prove which variant the device received. If a lookup permission is missing, the tool says which lookup it couldn't make.
+With a matching organization, config age uses the device clock at capture and can be affected by clock skew. The reserved `helium_preview_trigger` returns `preview_trigger` without a lookup. For `helium_preview_trigger_second_try`, the tool returns `preview_trigger` only if the trigger lookup finds no matching dashboard trigger. For dashboard triggers, `workflows:read` and `paywalls:read` let the tool show the workflow and its directly configured paywalls. These aren't necessarily reachable and don't prove which variant the device received. If a lookup permission is missing, the tool says which lookup it couldn't make.
 
 ### Experiments
 

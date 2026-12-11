@@ -32,8 +32,8 @@ On Android, identity fields can be blank before the SDK initializes. The organiz
 | `appAccountToken` | Token used to attribute purchases to the app account | SDK purchase attribution | Expected to be present |
 | `revenueCatAppUserId` | App User ID used with RevenueCat | RevenueCat integration | No RevenueCat ID is available |
 | `thirdPartyAnalyticsAnonymousId` | Anonymous ID used with a third-party analytics integration | SDK identity manager | No anonymous analytics ID is set |
-| `stripeCustomerId` | Stripe customer ID known to the SDK | Stripe checkout integration | No Stripe customer ID is available |
 | `paddleCustomerId` | Paddle customer ID known to the SDK | Paddle checkout integration | No Paddle customer ID is available |
+| `stripeCustomerId` | Stripe customer ID known to the SDK | Stripe checkout integration | No Stripe customer ID is available |
 | `organizationId` | Helium organization the SDK is using | SDK's fetched config state, or SDK identity state on Android | The SDK hasn't captured an organization ID |
 | `fetchedConfigId` | ID of the fetched Helium configuration | Helium's config response | No config ID is available |
 | `configStatus` | State of the SDK's config download | SDK config manager | Expected to be present; a value like `notDownloadedYet` is a state, not a blank |
@@ -70,8 +70,8 @@ heliumInitializeId: <initialize-id>
 appAccountToken: <app-account-token>
 revenueCatAppUserId: <revenuecat-app-user-id>
 thirdPartyAnalyticsAnonymousId:
-stripeCustomerId:
 paddleCustomerId:
+stripeCustomerId:
 organizationId: <organization-id>
 fetchedConfigId: <fetched-config-id>
 configStatus: downloadSuccess

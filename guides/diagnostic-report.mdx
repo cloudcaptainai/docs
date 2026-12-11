@@ -7,15 +7,18 @@ description: "Copy a diagnostic report and use it to understand why a paywall wa
 
 On iOS and Android, use an SDK version that includes diagnostic reports:
 
-- **If a paywall wasn't shown:** If the paywall-not-shown dialog appears, open **Diagnostic info** and select **Copy Diagnostic Report**. On iOS, the dialog isn't shown in production and can be disabled in TestFlight. On Android, ordinary triggers require a debuggable build. If the dialog is hidden, use the API below.
-- **If a paywall is on screen:** Triple tap it to open [Paywall Previews](/guides/paywall-previews). Select **Diagnostic info**, then **Copy Diagnostic Report**.
+- **If the requested paywall wasn't shown:** If the paywall-not-shown dialog appears, select its **Copy Diagnostic Report** button. Expand **Diagnostic info** to copy individual values when available. For ordinary app triggers, the dialog is available in debug builds on Android and in debug or TestFlight builds on iOS; it can be disabled in TestFlight. If the dialog or copy button is hidden, use the API below.
+- **If a paywall is on screen:** Triple tap it to open [Paywall Previews](/guides/paywall-previews). Select **Diagnostic info**, then **Copy Diagnostic Report**. This card and its copy buttons are available in debug builds on Android and debug or TestFlight builds on iOS. Even if you enable Paywall Previews in production, use the API below to get a report there.
+- **If the bundled fallback paywall is on screen:** Tap the fallback paywall debug banner to show diagnostics, if available. Then select **Copy Diagnostic Report** or **Copy prompt for AI**. The report uses the `Helium paywall diagnostic` header because the requested paywall wasn't shown, even though the bundled fallback paywall was.
 - **From your app code:** Call `Helium.shared.getDiagnosticInfo().report` on iOS or `Helium.getDiagnosticInfo().report` on Android. This captures the current SDK state without attaching a particular paywall.
+
+For ordinary app triggers, setting `Helium.config.paywallNotShownDiagnosticDisplayEnabled = false` hides the dialog. Selecting **Do not show again on this device** also suppresses automatic appearances on that device. On iOS, you can clear the checkbox if you reopen the dialog from the fallback paywall banner for an ordinary app trigger. If you can't reopen the dialog, delete and reinstall the app to reset the preference. Make sure the SDK setting is also enabled.
 
 ## Report fields
 
-A blank value is printed as `key:`. A field that doesn't apply to the report type may be omitted entirely.
+Blank values usually appear as `key:`. Some fields, such as `trigger:` or `app:`, can have trailing spaces when blank. A field that doesn't apply to the report type may be omitted entirely.
 
-On Android, identity fields can be blank before the SDK initializes. The organization ID can come from SDK identity state even when the device has no fetched config.
+On Android, identity fields can be blank before the SDK initializes. Without a fetched config, the organization ID can come from SDK identity state on Android or the bundled fallback config on iOS.
 
 | Field | Meaning | Where it comes from | What empty means |
 | --- | --- | --- | --- |
@@ -34,7 +37,7 @@ On Android, identity fields can be blank before the SDK initializes. The organiz
 | `thirdPartyAnalyticsAnonymousId` | Anonymous ID used with a third-party analytics integration | SDK identity manager | No anonymous analytics ID is set |
 | `paddleCustomerId` | Paddle customer ID known to the SDK | Paddle checkout integration | No Paddle customer ID is available |
 | `stripeCustomerId` | Stripe customer ID known to the SDK | Stripe checkout integration | No Stripe customer ID is available |
-| `organizationId` | Helium organization the SDK is using | SDK's fetched config state, or SDK identity state on Android | The SDK hasn't captured an organization ID |
+| `organizationId` | Helium organization the SDK is using | Fetched config, SDK identity state on Android, or bundled fallback config on iOS | The SDK hasn't captured an organization ID |
 | `fetchedConfigId` | ID of the fetched Helium configuration | Helium's config response | No config ID is available |
 | `configStatus` | State of the SDK's config download | SDK config manager | Expected to be present; a value like `notDownloadedYet` is a state, not a blank |
 | `configGeneratedAt` | When Helium generated the configuration the device received | Helium's config response | No config generation time is available |
@@ -51,15 +54,17 @@ The not-shown report starts with these five lines:
 Helium paywall diagnostic
 trigger: onboarding_complete
 reason: triggerHasNoPaywall (setup)
-sdk: helium-swift 4.16.0
+sdk: helium-swift <sdk-version>
 No paywall is connected to this trigger — Could not find a paywall for the trigger "onboarding_complete". Verify the trigger is in a workflow. Changes to a workflow can take a few minutes to be reflected here.
 ```
 
-The same identity, config, and app fields follow in both formats. This full example shows the Paywall Previews header and current paywall block. When you call `getDiagnosticInfo()`, the report omits that three-line block and starts the identity fields immediately after `sdk`.
+In iOS production builds compiled without `DEBUG`, a not-shown dialog that opens for a preview trigger copies only those five lines. It omits all identity, config, and app fields, including `organizationId`. Use `Helium.shared.getDiagnosticInfo().report` to capture the SDK state instead.
+
+Full reports include identity, config, and app fields. This example shows the Paywall Previews header and current paywall block. When you call `getDiagnosticInfo()`, the report omits that three-line block and starts the identity fields immediately after `sdk`.
 
 ```text
 Helium diagnostic
-sdk: helium-swift 4.16.0
+sdk: helium-swift <sdk-version>
 trigger: onboarding_complete
 paywall: Welcome offer
 paywallSessionId: <paywall-session-id>
@@ -79,7 +84,7 @@ configGeneratedAt: 2026-12-04T17:58:40Z
 app: com.example.app 3.4.1 (221)
 environment: sandbox
 wrapperSdk:
-generatedAt: 2026-12-04T18:02:11Z
+generatedAt: 2026-12-04T18:02:11.123Z
 ```
 
 Each keyed value stays on one line. For example, the SDK writes a line break in a custom user ID as the literal characters `\n`.
@@ -88,7 +93,7 @@ Each keyed value stays on one line. For example, the SDK writes a line break in 
 
 **Share reports privately.** A report can include your app's user IDs and payment-provider identifiers.
 
-- **Ask an AI assistant:** Connect the [Helium MCP](/ai-tools/mcp#paywall-diagnostics) to an AI client such as Claude, Cursor, or Codex. Paste the report, or select **Copy prompt for AI** in the SDK and paste the whole prompt. The assistant should pass the report text only in the diagnostic tool's `report` input and not repeat report content or identifiers in `user_query`, call context, or feedback.
+- **Ask an AI assistant:** Connect the [Helium MCP](/ai-tools/mcp#paywall-diagnostics) to an AI client such as Claude, Cursor, or Codex. Install the diagnostic skill with `npx skills add cloudcaptainai/docs --skill helium-diagnostics`. Paste the report, or select **Copy prompt for AI** in the SDK and paste the whole prompt.
 - **Ask Helium support:** Send the report in your private support channel and say what you expected to see.
 
 The report is a device snapshot. The MCP estimates config age using the device clock, so changing that clock can affect the estimate. With a matching organization, the tool can check the trigger's workflow and configured paywalls, but those settings may have changed since capture. The tool labels the reserved Paywall Previews trigger as a preview without looking it up. The preview retry key is also used for previews, but the tool checks for a matching dashboard trigger first.

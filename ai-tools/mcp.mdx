@@ -408,7 +408,7 @@ During sign-in your client asks for these permissions. Each one unlocks the tool
 
 | Permission | What it unlocks |
 | --- | --- |
-| `org:read` | Who you are and which organization is connected |
+| `org:read` | Who you are, which organization is connected, and SDK diagnostic report explanations |
 | `paywalls:read` | Paywalls, versions, source code, previews, publish history, templates, version settings and Product Buckets |
 | `paywalls:write` | Creating paywalls, uploading assets, and editing and saving paywall drafts |
 | `workflows:read` | Workflows, triggers and targeting |
@@ -470,6 +470,8 @@ Creating paywalls, running edit sessions, uploading assets and saving drafts req
 ### Paywall diagnostics
 
 Paste a [diagnostic report](/guides/diagnostic-report) or the prompt from **Copy prompt for AI** into your connected AI client.
+
+If you're calling the tool directly, pass only the plain-text report in `report`, without the surrounding prompt. Don't copy report contents or identifiers into `user_query`, call context, or feedback.
 
 | Tool | What it returns |
 | --- | --- |

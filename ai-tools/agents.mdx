@@ -1,7 +1,7 @@
 ---
 title: "Helium for AI agents"
 sidebarTitle: "For AI agents"
-description: "How Claude, Cursor, Codex and other AI tools can read these docs, query your Helium dashboard, and investigate your data: MCP servers, agent skills, llms.txt and Markdown pages."
+description: "How Claude, Cursor, Codex and other AI tools can read these docs, query your Helium dashboard, create and edit paywall drafts, and investigate your data: MCP servers, agent skills, llms.txt and Markdown pages."
 icon: "robot"
 ---
 
@@ -12,7 +12,7 @@ Helium exposes everything an AI agent needs to integrate the SDK, debug a paywal
 | You want to... | Use |
 | :- | :- |
 | Read or search these docs from an agent | [Docs as Markdown](#docs-as-markdown) or the [docs search MCP](#docs-search-mcp) |
-| Ask about your paywalls, workflows, triggers, experiments and metrics | [Helium MCP server](/ai-tools/mcp) |
+| Ask about your paywalls, workflows, triggers, experiments and metrics, or create and edit paywall drafts | [Helium MCP server](/ai-tools/mcp) |
 | Run SQL over your events, revenue, subscriptions and users | [Data Access API](/data-access/overview) with the [`helium-data-access` skill](/data-access/agent-skill) |
 | Integrate the Helium SDK into an app | The quickstart for your platform: [iOS](/sdk/quickstart-ios), [Android](/sdk/quickstart-android), [React Native](/sdk/quickstart-react-native), [Flutter](/sdk/quickstart-flutter) |
 
@@ -44,27 +44,30 @@ Use it when an agent needs grounded answers about Helium's SDKs or dashboard. Fo
 
 ## Helium MCP server
 
-The [Helium MCP server](/ai-tools/mcp) at `https://app.tryhelium.com/api/mcp` gives an agent a read-only view of your dashboard: paywalls, workflows, triggers, targeting, experiments and metrics, plus docs search. Sign-in happens in the browser when the client first connects.
+The [Helium MCP server](/ai-tools/mcp) at `https://app.tryhelium.com/api/mcp` connects an agent to your dashboard: read paywalls, workflows, triggers, targeting, experiments, metrics and docs, and [create or edit paywall drafts](/ai-tools/mcp#create-and-edit-paywalls) with live previews (publishing stays in the dashboard). Sign-in happens in the browser when the client first connects.
+
+For web checkout, ask your agent to load the [App2Web playbook](/guides/app2web-agent-playbook).
 
 ## Agent skills
 
-Skills are installable instruction packs for coding agents such as Claude Code, Codex and Cursor.
+Skills are installable instruction packs for coding agents such as Claude Code, Codex and Cursor. Install these two skills from GitHub:
+
+- [`helium`](https://github.com/cloudcaptainai/docs/tree/main/skills/helium): where to start for SDK integration and Dashboard setup, including the App2Web playbook. Install with `npx skills add cloudcaptainai/docs --skill helium`.
 
 - [`helium-data-access`](/data-access/agent-skill): how to answer questions about your Helium data with the Data Access API: which tables to use, which filters to always apply, and recipes for common investigations.
+- [`helium-diagnostics`](/guides/diagnostic-report): how to read a paywall diagnostic report, check dashboard configuration with the Helium MCP, and recommend a next step.
 
 ```bash
 npx skills add cloudcaptainai/docs --skill helium-data-access
+npx skills add cloudcaptainai/docs --skill helium-diagnostics
 ```
-
-Skills are also published at [`/.well-known/agent-skills/index.json`](https://docs.tryhelium.com/.well-known/agent-skills/index.json) for tools that discover skills automatically.
 
 ## Discovery endpoints
 
-Agents that support them can find all of the above from the site root:
+Agents that support these endpoints can discover resources published by the site:
 
 | Endpoint | Contents |
 | :- | :- |
 | `/.well-known/mcp/server-card.json` | Docs search MCP server card |
 | `/.well-known/agent-card.json` | Agent card for this site |
-| `/.well-known/agent-skills/index.json` | Skills index |
 | `/llms.txt`, `/llms-full.txt` | Page indexes |

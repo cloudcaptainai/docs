@@ -36,6 +36,10 @@ For an A/A comparison, keep the paywall design, products, targeting, and purchas
   Users are counted when your app calls `presentPaywall` (or `presentUpsell` in a wrapper SDK) and Helium decides whether to show the paywall. A/A comparisons with **Current paywall** aren't supported for embedded paywalls yet. To compare an embedded paywall, [split users with your own feature flag tool](#alternative-use-your-own-feature-flag).
 </Note>
 
+### Check entitlements first
+
+Keep your app's own entitlement check and run it **before calling Helium**, so users who already have access see neither paywall. Don't rely on `dontShowIfAlreadyEntitled` for this comparison: it checks entitlement to the Helium paywall's products, not your app's access rules. Users in the **Current paywall** arm receive `targetingHoldout` before that check runs, even if they already have access.
+
 ### Show your existing paywall
 
 Handle the targeting-holdout skip to show your current paywall for users in the **Current paywall** arm. Replace `showExistingPaywall()` with your app's presentation code. The React Native example uses Expo; for bare React Native, import `presentUpsell` from `@tryheliumai/paywall-sdk-react-native` instead.
@@ -98,9 +102,56 @@ await HeliumFlutter().presentUpsell(
 
 </CodeGroup>
 
+#### Superwall
+
+Inside the `onPaywallNotShown` callback above, replace `showExistingPaywall()` with your existing Superwall placement. Keep Superwall initialized and the placement configured in its dashboard. See Superwall's [iOS](https://superwall.com/docs/ios/sdk-reference/register) and [Android](https://superwall.com/docs/android/sdk-reference/register) APIs.
+
+<CodeGroup>
+
+```swift iOS
+if reason == .targetingHoldout {
+    Superwall.shared.register(placement: "your-placement")
+}
+```
+
+```kotlin Android
+if (reason == PaywallNotShownReason.TargetingHoldout) {
+    Superwall.instance.register(placement = "your-placement")
+}
+```
+
+</CodeGroup>
+
+#### RevenueCat Paywalls
+
+Use your existing [RevenueCat Paywalls presentation](https://www.revenuecat.com/docs/tools/paywalls/displaying-paywalls) in the same callback. Keep RevenueCat configured, along with your offering and purchase/dismissal handling.
+
+On iOS, import `RevenueCatUI`; `presentingViewController` is your app's presenting `UIViewController`. On Android, register your `PaywallActivityLauncher` in your Activity's `onCreate` with a `PaywallResultHandler`, then call that launcher from the skip handler.
+
+<CodeGroup>
+
+```swift iOS
+if reason == .targetingHoldout {
+    let paywall = PaywallViewController()
+    presentingViewController.present(paywall, animated: true)
+}
+```
+
+```kotlin Android
+if (reason == PaywallNotShownReason.TargetingHoldout) {
+    paywallActivityLauncher.launch()
+}
+```
+
+</CodeGroup>
+
 <Tip>
   Initialize Helium at app launch for all users, including users in the **Current paywall** arm.
 </Tip>
+
+### Second-try paywalls
+
+A Helium second-try paywall is a follow-up offer from a Helium paywall. Users in the **Current paywall** arm don't receive the linked Helium second try: Helium shows neither paywall, and your app's own paywall flow stays in control. Second tries don't create a new experiment allocation or move users to another arm. A separately configured trigger is independent of this linked second-try flow.
 
 ### Alternative: use your own feature flag
 

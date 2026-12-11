@@ -23,6 +23,15 @@ Triple tap again or dismiss the paywall to return to the list of paywalls.
   By default, this functionality is only enabled in debug/TestFlight builds for iOS and debug builds for Android.
 </Info>
 
+## Diagnostic info
+
+The **Diagnostic info** card and its copy buttons are available in debug builds on Android and debug or TestFlight builds on iOS. They stay hidden in production builds even if you enable Paywall Previews there. To get a report in production, use `Helium.shared.getDiagnosticInfo().report` on iOS or `Helium.getDiagnosticInfo().report` on Android.
+
+Open the card to see the current paywall, user, session, and config details. Tap a row to copy its value.
+
+- **Copy Diagnostic Report** copies the [plain-text report](/guides/diagnostic-report) to share with Helium support.
+- **Copy prompt for AI** copies the report and a ready-to-paste question. Paste it into Claude, Cursor, Codex, or another AI client with the [Helium MCP](/ai-tools/mcp) connected.
+
 ## Second Try Paywalls
 
 If a paywall has a second try offer configured, the preview includes it: the second try paywall shows on dismiss or on purchase cancel, depending on its configuration, with its own products and prices. Second try is not supported on App2Web paywalls.

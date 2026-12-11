@@ -551,6 +551,13 @@ Working example apps (Expo 51 and bare React Native) live in the [SDK repo's exa
 
 ### Troubleshooting
 
+#### No such module 'Helium' or duplicate symbols on iOS
+
+Starting with `expo-helium` 3.7.0 and `@tryheliumai/paywall-sdk-react-native` 3.2.0, each package includes Helium in its own iOS pod. The install commands are unchanged.
+
+- If your app's Swift code reports `No such module 'Helium'`, replace `import Helium` with `import HeliumPaywallSdk` for Expo or `import PaywallSdkReactNative` for bare React Native.
+- If your Podfile explicitly lists `pod 'Helium'`, remove it. It installs a second copy of Helium and can cause duplicate symbol errors.
+
 #### Check if the Helium SDK is installed
 
 <CodeGroup>
@@ -588,17 +595,17 @@ cd ios && pod install
 
 #### Check if Helium is properly installed
 
-To verify that the Helium pod is correctly installed in your project, run:
+To verify that your SDK package's iOS pod is installed, run:
 
 <CodeGroup>
 
 ```bash Expo 52+
-grep -E "Helium" ios/Podfile.lock > /dev/null && echo "✅ Helium found in ios/Podfile.lock" || echo "❌ Helium not found in ios/Podfile.lock" && grep -E "HeliumPaywallSdk" ios/Podfile.lock > /dev/null && echo "✅ HeliumPaywallSdk found in ios/Podfile.lock" || echo "❌ HeliumPaywallSdk not found in ios/Podfile.lock"
+grep -q '^  - HeliumPaywallSdk (' ios/Podfile.lock && echo "✅ HeliumPaywallSdk found in ios/Podfile.lock" || echo "❌ HeliumPaywallSdk not found in ios/Podfile.lock"
 ```
 
 
 ```bash Older Expo / Bare
-grep -E "Helium" ios/Podfile.lock > /dev/null && echo "✅ Helium found in ios/Podfile.lock" || echo "❌ Helium not found in ios/Podfile.lock"
+grep -q '^  - PaywallSdkReactNative (' ios/Podfile.lock && echo "✅ PaywallSdkReactNative found in ios/Podfile.lock" || echo "❌ PaywallSdkReactNative not found in ios/Podfile.lock"
 ```
 
 </CodeGroup>

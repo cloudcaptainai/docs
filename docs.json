@@ -50,18 +50,14 @@
             "group": "How Helium works",
             "icon": "lightbulb",
             "pages": [
-              "guides/how-does-helium-work",
-              "guides/how-helium-guarantees-performance",
-              "background/how-it-works"
+              "guides/how-does-helium-work"
             ]
           },
           {
             "group": "Dashboard",
             "icon": "table-columns",
             "pages": [
-              "guides/makingpaywalls",
               "guides/paywall-traits",
-              "guides/promotional-offers",
               "guides/dashboard-faq"
             ]
           },
@@ -70,7 +66,7 @@
             "icon": "rocket",
             "pages": [
               "guides/paywall-previews",
-              "guides/test-paywalls",
+              "guides/diagnostic-report",
               "guides/storekit-testing",
               "guides/helium-qa-guide",
               "guides/rolling-out-helium"
@@ -142,15 +138,6 @@
                   "migrations/android-0-to-4"
                 ],
                 "expanded": true
-              },
-              {
-                "group": "Legacy",
-                "icon": "box-archive",
-                "directory": "none",
-                "pages": [
-                  "sdk/quickstart-ios-v3",
-                  "sdk/quickstart-android-v0"
-                ]
               }
             ]
           }
@@ -170,6 +157,7 @@
                 "icon": "plug",
                 "pages": [
                   "guides/paddle-onboarding-guide",
+                  "guides/stripe-onboarding-guide",
                   "guides/build-app2web-paywall"
                 ],
                 "expanded": true
@@ -179,6 +167,7 @@
                 "icon": "rocket",
                 "pages": [
                   "guides/app2web-previews",
+                  "guides/app2web-paddle-sandbox-testing",
                   "guides/app2web-go-live-checklist"
                 ],
                 "expanded": true
@@ -187,7 +176,8 @@
                 "group": "Reference",
                 "icon": "circle-question",
                 "pages": [
-                  "guides/app2web-faq"
+                  "guides/app2web-faq",
+                  "guides/app2web-agent-playbook"
                 ],
                 "expanded": true
               }
@@ -234,9 +224,9 @@
     "instructions": [
       "Helium is a paywall platform for mobile apps. Paywalls, workflows, triggers, targeting and experiments are configured in the dashboard (https://app.tryhelium.com); the SDK's job is to initialize, present a paywall for a trigger, and report purchases.",
       "Pick the SDK page for the user's platform: /sdk/quickstart-ios (Swift), /sdk/quickstart-android (Kotlin), /sdk/quickstart-react-native, /sdk/quickstart-flutter. Method names differ per platform; copy them from the page for that platform, never from another platform's page.",
-      "Pages under /sdk/quickstart-ios-v3 and /sdk/quickstart-android-v0 are legacy SDK versions. Use them only when the user is on that version; for upgrades use the /migrations pages.",
-      "For live dashboard data (paywalls, workflows, metrics) connect the Helium MCP server at https://app.tryhelium.com/api/mcp (see /ai-tools/mcp). For SQL over events, revenue, subscriptions and users use the Data Access API (/data-access/overview) and the helium-data-access skill (/data-access/agent-skill). This documentation site also exposes a docs-search MCP server at https://docs.tryhelium.com/mcp.",
-      "Web checkout (App2Web) with Stripe or Paddle is a separate flow from in-app purchases; start at /web-checkout/overview.",
+      "/sdk/quickstart-ios-v3 is the legacy iOS SDK v3. Use it only when the user is on that version; for upgrades use the /migrations pages.",
+      "For live dashboard data (paywalls, workflows, metrics) and creating or editing paywall drafts, connect the Helium MCP server at https://app.tryhelium.com/api/mcp (see /ai-tools/mcp). For SQL over events, revenue, subscriptions and users use the Data Access API (/data-access/overview) and the helium-data-access skill (/data-access/agent-skill). This documentation site also exposes a docs-search MCP server at https://docs.tryhelium.com/mcp.",
+      "Web checkout (App2Web) with Stripe or Paddle is a separate flow from in-app purchases; start at /web-checkout/overview. Agents handling App2Web questions should load /guides/app2web-agent-playbook before recommending a test or a configuration change.",
       "Every page is available as Markdown by appending .md to its URL. The full index is at https://docs.tryhelium.com/llms.txt."
     ]
   },
@@ -275,6 +265,10 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/guides/test-paywalls",
+      "destination": "/guides/paywall-previews"
+    },
     {
       "source": "/ai-tools",
       "destination": "/ai-tools/agents"

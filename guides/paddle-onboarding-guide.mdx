@@ -15,6 +15,8 @@ Take users from your paywall to web checkout, then back to your app with access 
 1. Complete Paddle’s [account setup](https://developer.paddle.com/build/onboarding/set-up-checklist#sign-up), including identity verification, banking, and tax details, to enable live payments.
 2. [Create your products and prices](https://developer.paddle.com/build/products/create-products-prices) in Paddle.
 
+Before planning a live checkout test, confirm approval in the Paddle dashboard. Connecting Paddle to Helium doesn't approve the account. If verification is pending, check the documents Paddle requested. Use [Paddle sandbox](/guides/app2web-paddle-sandbox-testing) for tests that don't require live payments.
+
 ## 2. Set up the payment link
 
 1. Go to [Paddle website approval](https://vendors.paddle.com/request-domain-approval) and add a new domain.
@@ -313,20 +315,24 @@ RevenueCat can take a few seconds to reflect a purchase. Check Helium entitlemen
 <Accordion title="Use your own entitlement system">
   Keep your backend as the source of truth. Connect Paddle webhooks to your system, link the Paddle customer and subscription to your app user, and update access when the subscription changes.
 
+Set the app user ID before checkout. In the resulting Paddle transaction or subscription webhook, verify `custom_data.user_id`. If you passed a RevenueCat app user ID, look for `custom_data.rc_user_id`. Match on the identifier your entitlement system uses; a payment email alone doesn't prove access belongs to that app user.
+
   Follow [Paddle’s guide to provisioning access](https://developer.paddle.com/build/subscriptions/provision-access-webhooks/).
 </Accordion>
 </AccordionGroup>
 
 ## 7. Test everything
 
-Create a test audience with **Paddle eligible users** and the **`sandbox` or `debug` app environment**. Target your in-app App2Web paywall to it.
+If Helium has enabled Paddle sandbox for your organization, connect it and follow the [Paddle sandbox guide](/guides/app2web-paddle-sandbox-testing). Only omit the **Paddle A2W Eligible** preset for the connected sandbox test audience. No sandbox banner means stop before paying.
 
-You can also test via **[Helium’s triple-tap flow](/guides/paywall-previews#preview-paywalls-from-your-app)**: open a Helium paywall in your test build, triple-tap it, and select your App2Web paywall. [App2Web previews](/guides/app2web-previews) support simulated checkout to check the flow without a charge; simulated purchases do not grant entitlements. Real checkout charges the payment method and lets you verify access.
+If sandbox isn't enabled, use **Simulated purchase** in [App2Web previews](/guides/app2web-previews), or get explicit approval for a live test and keep the **Paddle A2W Eligible** preset. Live checkout charges the payment method even on a test build.
 
 - **Purchase:** open a real trigger → browser checkout → purchase → return to the app. Confirm access unlocks in your chosen entitlement system and `hasActivePaddleEntitlement()` returns `true`.
 - **Dismiss or cancel checkout:** return to the expected screen without granting access or showing success.
 - **Manage subscription:** open the customer portal, cancel, and confirm access lasts until period end.
 - **Webhooks:** confirm Paddle delivers to Helium with 2xx responses.
+
+To check the flow without any purchase, [App2Web previews](/guides/app2web-previews) support simulated checkout; simulated purchases do not grant entitlements.
 
 <Accordion title="If you use RevenueCat or allow purchases before sign-in">
   - Confirm RevenueCat updates within a few seconds of purchase, if connected.
@@ -334,7 +340,7 @@ You can also test via **[Helium’s triple-tap flow](/guides/paywall-previews#pr
 </Accordion>
 
 <Accordion title="App2Web paywall not appearing?">
-  The device locale country, App Store storefront, and IP location must all be US. From the US, disable VPNs. From outside the US, use a US device region, a US sandbox Apple storefront, and a US VPN.
+  For live checkout, check that the device region, App Store storefront, and IP location meet US eligibility. Those checks don't apply to Paddle sandbox. For sandbox, first check the connected sandbox account, test build, synced price, and audience.
 </Accordion>
 
 ## 8. Roll out your experiment

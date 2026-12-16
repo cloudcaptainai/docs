@@ -100,40 +100,9 @@ await HeliumFlutter().presentUpsell(
 
 </CodeGroup>
 
-#### Superwall
+#### Superwall and RevenueCat Paywalls
 
-Inside the `onPaywallNotShown` callback above, replace `showExistingPaywall()` with your existing Superwall placement. Keep Superwall initialized and the placement configured in its dashboard. See Superwall's [iOS](https://superwall.com/docs/ios/sdk-reference/register) and [Android](https://superwall.com/docs/android/sdk-reference/register) APIs.
-
-<CodeGroup>
-
-```swift iOS
-Superwall.shared.register(placement: "your-placement")
-```
-
-```kotlin Android
-Superwall.instance.register(placement = "your-placement")
-```
-
-</CodeGroup>
-
-#### RevenueCat Paywalls
-
-Use your existing [RevenueCat Paywalls presentation](https://www.revenuecat.com/docs/tools/paywalls/displaying-paywalls) in the same callback. Keep RevenueCat configured, along with your offering and purchase/dismissal handling.
-
-On iOS, import `RevenueCatUI`; `presentingViewController` is your app's presenting `UIViewController`. On Android, register your `PaywallActivityLauncher` in your Activity's `onCreate` with a `PaywallResultHandler`, then call that launcher from the `onPaywallNotShown` callback.
-
-<CodeGroup>
-
-```swift iOS
-let paywall = PaywallViewController()
-presentingViewController.present(paywall, animated: true)
-```
-
-```kotlin Android
-paywallActivityLauncher.launch()
-```
-
-</CodeGroup>
+If your existing paywall uses Superwall or RevenueCat Paywalls, keep that SDK initialized and configured (including your existing placements, offerings, and purchase/dismissal handling), and invoke your app's existing presentation code inside the callback above without changing how you present it.
 
 <Tip>
   Initialize Helium at app launch for all users, including users in the **Current paywall** arm.

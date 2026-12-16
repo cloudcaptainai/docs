@@ -42,7 +42,7 @@ Keep your app's own entitlement check and run it **before calling Helium**, so u
 
 ### Show your existing paywall
 
-Show your existing paywall whenever Helium doesn't display one — this handles users in the **Current paywall** arm, as well as any rare case where a Helium paywall fails to show and fallbacks aren't configured. Replace `showExistingPaywall()` with your app's presentation code. The React Native example uses Expo; for bare React Native, import `presentUpsell` from `@tryheliumai/paywall-sdk-react-native` instead.
+Show your existing paywall whenever Helium doesn't display one — this handles users in the **Current paywall** arm, as well as any rare case where a Helium paywall fails to show and Helium fallbacks aren't configured. Replace `showExistingPaywall()` with your app's presentation code. The React Native example uses Expo; for bare React Native, import `presentUpsell` from `@tryheliumai/paywall-sdk-react-native` instead.
 
 <CodeGroup>
 

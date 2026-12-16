@@ -91,6 +91,7 @@ await HeliumFlutter().presentUpsell(
   onPaywallSkip: (_) {
     showExistingPaywall();
   },
+  // Omit if you already passed fallbackPaywall to initialize()
   onPaywallUnavailable: () {
     showExistingPaywall();
   },

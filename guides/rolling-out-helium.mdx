@@ -7,7 +7,7 @@ Here are our tips for rolling out Helium smoothly. Start small, make sure the ba
 
 ## Set up the rollout
 
-Run the rollout as a Helium experiment with **Current paywall** as the control. Helium doesn't show a paywall. Your app shows its own using the skip callback below. Users in the other arm see the Helium paywall. Helium measures both arms with the same metrics, so you can compare them directly in the dashboard.
+Run the rollout as a Helium experiment with **Current paywall** as the control. Helium doesn't show a paywall. Your app shows its own using the callback below. Users in the other arm see the Helium paywall. Helium measures both arms with the same metrics, so you can compare them directly in the dashboard.
 
 To set it up:
 
@@ -42,7 +42,7 @@ Keep your app's own entitlement check and run it **before calling Helium**, so u
 
 ### Show your existing paywall
 
-Handle the targeting-holdout skip to show your current paywall for users in the **Current paywall** arm. Replace `showExistingPaywall()` with your app's presentation code. The React Native example uses Expo; for bare React Native, import `presentUpsell` from `@tryheliumai/paywall-sdk-react-native` instead.
+Show your existing paywall whenever Helium doesn't display one — this handles users in the **Current paywall** arm as well as any case where a Helium paywall fails to show and fallbacks aren't configured. Replace `showExistingPaywall()` with your app's presentation code. The React Native example uses Expo; for bare React Native, import `presentUpsell` from `@tryheliumai/paywall-sdk-react-native` instead.
 
 <CodeGroup>
 
@@ -52,23 +52,18 @@ import Helium
 Helium.shared.presentPaywall(
     trigger: "your-trigger",
     onPaywallNotShown: { reason in
-        if reason == .targetingHoldout {
-            showExistingPaywall()
-        }
+        showExistingPaywall()
     }
 )
 ```
 
 ```kotlin Android
 import com.tryhelium.paywall.core.Helium
-import com.tryhelium.paywall.ui.PaywallNotShownReason
 
 Helium.presentPaywall(
     trigger = "your-trigger",
     onPaywallNotShown = { reason ->
-        if (reason == PaywallNotShownReason.TargetingHoldout) {
-            showExistingPaywall()
-        }
+        showExistingPaywall()
     }
 )
 ```
@@ -78,10 +73,11 @@ import { presentUpsell } from 'expo-helium';
 
 presentUpsell({
   triggerName: 'your-trigger',
-  onPaywallSkip: (event) => {
-    if (event.skipReason === 'targetingHoldout') {
-      showExistingPaywall();
-    }
+  onPaywallSkip: () => {
+    showExistingPaywall();
+  },
+  onPaywallUnavailable: () => {
+    showExistingPaywall();
   },
 });
 ```
@@ -92,10 +88,11 @@ import 'package:helium_flutter/helium_flutter.dart';
 await HeliumFlutter().presentUpsell(
   context: context,
   trigger: 'your-trigger',
-  onPaywallSkip: (event) {
-    if (event.skipReason == PaywallSkippedReason.targetingHoldout) {
-      showExistingPaywall();
-    }
+  onPaywallSkip: (_) {
+    showExistingPaywall();
+  },
+  onPaywallUnavailable: () {
+    showExistingPaywall();
   },
 );
 ```
@@ -109,15 +106,11 @@ Inside the `onPaywallNotShown` callback above, replace `showExistingPaywall()` w
 <CodeGroup>
 
 ```swift iOS
-if reason == .targetingHoldout {
-    Superwall.shared.register(placement: "your-placement")
-}
+Superwall.shared.register(placement: "your-placement")
 ```
 
 ```kotlin Android
-if (reason == PaywallNotShownReason.TargetingHoldout) {
-    Superwall.instance.register(placement = "your-placement")
-}
+Superwall.instance.register(placement = "your-placement")
 ```
 
 </CodeGroup>
@@ -126,21 +119,17 @@ if (reason == PaywallNotShownReason.TargetingHoldout) {
 
 Use your existing [RevenueCat Paywalls presentation](https://www.revenuecat.com/docs/tools/paywalls/displaying-paywalls) in the same callback. Keep RevenueCat configured, along with your offering and purchase/dismissal handling.
 
-On iOS, import `RevenueCatUI`; `presentingViewController` is your app's presenting `UIViewController`. On Android, register your `PaywallActivityLauncher` in your Activity's `onCreate` with a `PaywallResultHandler`, then call that launcher from the skip handler.
+On iOS, import `RevenueCatUI`; `presentingViewController` is your app's presenting `UIViewController`. On Android, register your `PaywallActivityLauncher` in your Activity's `onCreate` with a `PaywallResultHandler`, then call that launcher from the `onPaywallNotShown` callback.
 
 <CodeGroup>
 
 ```swift iOS
-if reason == .targetingHoldout {
-    let paywall = PaywallViewController()
-    presentingViewController.present(paywall, animated: true)
-}
+let paywall = PaywallViewController()
+presentingViewController.present(paywall, animated: true)
 ```
 
 ```kotlin Android
-if (reason == PaywallNotShownReason.TargetingHoldout) {
-    paywallActivityLauncher.launch()
-}
+paywallActivityLauncher.launch()
 ```
 
 </CodeGroup>

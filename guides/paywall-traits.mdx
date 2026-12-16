@@ -105,22 +105,12 @@ The iOS SDK automatically adds these entitlement traits to your paywalls.
 
 These traits are iOS only. The Expo, React Native, and Flutter SDKs provide them when running on iOS.
 
-| SDK | First version: App Store and Paddle | First version: Stripe |
-| --- | --- | --- |
-| iOS | 4.14.0 | 4.17.0 |
-| Expo | 3.6.5 | 3.7.1 |
-| React Native | 3.1.15 | 3.2.1 |
-| Flutter | 3.3.16 | 3.3.18 |
-| Android | Not available | Not available |
+**App Store and Paddle:** <Badge color="blue">iOS 4.14.0+</Badge> <Badge color="gray">Expo 3.6.5+</Badge> <Badge color="purple">Flutter 3.3.16+</Badge>
+
+**Stripe:** <Badge color="blue">iOS 4.17.0+</Badge> <Badge color="gray">Expo 3.7.1+</Badge> <Badge color="purple">Flutter 3.3.18+</Badge>
 
 - **ID formats:** App Store uses product IDs, such as `com.example.pro.monthly`. Paddle and Stripe use `productId:priceId` (for example, `pro_01example:pri_01example` and `prod_example:price_example`, respectively), or just `productId` if there's no price ID.
 - **Defaults:** Paddle and Stripe keys are missing if the provider isn't configured or the SDK doesn't have its entitlement data yet. [Set a default for each trait in the editor](#paywall-editor).
 - **Timing:** Values are fixed when the paywall is presented and don't change while it's open.
 - **Overrides:** A user trait with the same key overrides the built-in value. A matching `customPaywallTraits` entry overrides both. Don't use the `hlm_` prefix for your own traits.
-- **Web checkout:** Web checkout paywalls receive the same traits when paywall traits for web checkout are enabled for your account.
-
-To mark the user's current plan, enter this prompt in the paywall editor:
-
-```text
-use the paywall trait "hlm_activePaddleProductIds" (a list of productId:priceId strings, default empty list) to show a "Current plan" badge on any product in that list and hide its purchase button
-```
+- Web checkout paywalls receive the same traits.

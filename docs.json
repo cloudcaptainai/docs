@@ -168,7 +168,9 @@
                 "pages": [
                   "guides/app2web-previews",
                   "guides/app2web-paddle-sandbox-testing",
-                  "guides/app2web-go-live-checklist"
+                  "guides/app2web-go-live-checklist",
+                  "guides/app2web-compliance",
+                  "guides/recommended-app2web-experiments"
                 ],
                 "expanded": true
               },
@@ -177,6 +179,8 @@
                 "icon": "circle-question",
                 "pages": [
                   "guides/app2web-faq",
+                  "guides/app2web-faq-stripe",
+                  "guides/stripe-entitlements",
                   "guides/app2web-agent-playbook"
                 ],
                 "expanded": true

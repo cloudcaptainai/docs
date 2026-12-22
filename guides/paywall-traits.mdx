@@ -114,4 +114,4 @@ These traits are iOS only. The Expo, React Native, and Flutter SDKs provide them
 - **Paddle and Stripe keys:** On iOS 4.14.0–4.16.0, Paddle keys are included if a Paddle client token is present, with `false` and `[]` if no entitlement data is available. From iOS 4.17.0, Paddle and Stripe keys are omitted if the provider isn't configured or its entitlements are unknown. [Set a default for each trait in the editor](#paywall-editor).
 - **Timing:** Values are fixed when the paywall is presented and don't change while it's open.
 - **Overrides:** A user trait with the same key overrides the built-in value. A matching `customPaywallTraits` entry overrides both. Don't use the `hlm_` prefix for your own traits.
-- **Web checkout:** Web checkout paywalls receive the same traits.
+- **Web checkout:** Web checkout paywalls receive the same traits when paywall traits for web checkout are enabled for your account.

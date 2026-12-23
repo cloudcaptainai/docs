@@ -1,6 +1,6 @@
 ---
 title: "App2Web compliance"
-description: "The rules for US web payments and what to tell App Review."
+description: "The rules for US web payments, EU Xcode entitlement setup, and what to tell App Review."
 ---
 
 ## What the rules are
@@ -20,6 +20,24 @@ Give the two options comparable visual weight: the same font size, similarly siz
 
   We recommend same-screen choice and comparable prominence as a conservative design baseline. The US guidelines do not explicitly state the every-screen requirement that appears in Apple’s [Japan-specific guidance](https://developer.apple.com/support/payment-options-on-the-app-store-in-japan/). Matching font sizes alone is not an approval guarantee.
 </Accordion>
+
+## Enabling EU storefronts
+
+Unlike the US App Store storefront, enabling alternative payment options on EU storefronts requires configuring and enabling an entitlement in Xcode, as outlined in Apple's [Payment options on the App Store in the EU](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/) guide.
+
+### Configure and enable an entitlement in Xcode
+
+Once you've configured your app's App ID in Certificates, Identifiers & Profiles to include the entitlement, update your Xcode project and entitlements property list to list the entitlement and metadata. The Entitlement Profile is compatible with and may only be used in apps on EU storefronts on devices running a minimum of iOS 26.2, iPadOS 26.2, macOS 26.6, tvOS 26.6, visionOS 26.6, and watchOS 26.6. To support devices running earlier OS versions, [contact Apple](https://developer.apple.com/contact/request/alternative-distribution/) for additional details.
+
+1. Enable the entitlement in the Xcode Capabilities library or on the [Apple Developer website](https://developer.apple.com/help/account/manage-identifiers/enable-app-capabilities).
+2. Provide the following values for the entitlements:
+   1. **Key:** [`com.apple.developer.storekit.custom-purchase-link.allowed-regions`](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.storekit.custom-purchase-link.allowed-regions)
+   2. **Type:** Array of strings
+   3. **Value:** Include an entry for each country code (ISO 3166-1 alpha-2) where your app supports alternative payment options. The valid country codes are: Austria (`at`), Belgium (`be`), Bulgaria (`bg`), Croatia (`hr`), Cyprus (`cy`), Czechia (`cz`), Denmark (`dk`), Estonia (`ee`), Finland (`fi`), France (`fr`), Germany (`de`), Greece (`gr`), Hungary (`hu`), Iceland\* (`is`), Ireland (`ie`), Italy (`it`), Latvia (`lv`), Lithuania (`lt`), Luxembourg (`lu`), Malta (`mt`), Netherlands (`nl`), Norway\* (`no`), Poland (`pl`), Portugal (`pt`), Romania (`ro`), Slovakia (`sk`), Slovenia (`si`), Spain (`es`), Sweden (`se`).
+
+*\*Valid only for music streaming apps as outlined on the Apple Developer website.*
+
+On the next build to your device or distribution request in Xcode Organizer, Xcode will detect that the `.entitlements` file and cached provisioning profile don't match, and will request a new provisioning profile based on the latest App ID configuration to complete the code signing process.
 
 ## Submitting your first build
 

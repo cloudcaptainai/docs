@@ -23,11 +23,11 @@ Give the two options comparable visual weight: the same font size, similarly siz
 
 ## Enabling EU storefronts
 
-Unlike the US App Store storefront, enabling alternative payment options on EU storefronts requires configuring and enabling an entitlement in Xcode, as outlined in Apple's [Payment options on the App Store in the EU](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/) guide.
+Unlike the US App Store storefront, enabling Paddle App2Web checkout on EU storefronts requires configuring and enabling an entitlement in Xcode, as outlined in Apple's [Payment options on the App Store in the EU](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/) guide.
 
 ### Configure and enable an entitlement in Xcode
 
-Once you've configured your app's App ID in Certificates, Identifiers & Profiles to include the entitlement, update your Xcode project and entitlements property list to list the entitlement and metadata. The Entitlement Profile is compatible with and may only be used in apps on EU storefronts on devices running a minimum of iOS 26.2, iPadOS 26.2, macOS 26.6, tvOS 26.6, visionOS 26.6, and watchOS 26.6. To support devices running earlier OS versions, [contact Apple](https://developer.apple.com/contact/request/alternative-distribution/) for additional details.
+Once you've configured your app's App ID in Certificates, Identifiers & Profiles to include the entitlement, update your Xcode project and entitlements property list to list the entitlement and metadata. EU Paddle checkout requires iOS 26.4 or iPadOS 26.4 or later.
 
 1. Enable the entitlement in the Xcode Capabilities library or on the [Apple Developer website](https://developer.apple.com/help/account/manage-identifiers/enable-app-capabilities).
 2. Provide the following values for the entitlements:

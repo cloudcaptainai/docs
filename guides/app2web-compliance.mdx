@@ -1,15 +1,13 @@
 ---
 title: "App2Web compliance"
 description: "The rules for US web payments and what to tell App Review."
-hidden: true
-noindex: true
 ---
 
 ## What the rules are
 
 **App2Web is explicitly permitted on the US App Store storefront.** Apple’s [Guideline 3.1.1(a)](https://developer.apple.com/app-store/review/guidelines/#link-to-other-purchase-methods) allows apps to include buttons and links to web purchases without an external-purchase entitlement.
 
-**Eligibility depends on the user’s App Store storefront—not just their physical location.** Helium currently supports App2Web only in the US, with more regions planned. Our regional checks require the App Store storefront, device region, and IP location to all be US. Use Helium’s eligibility targeting when setting up your rollout.
+**Eligibility depends on the user’s App Store storefront—not just their physical location.** Helium currently supports App2Web only in the US, with more regions planned. For Paddle and Stripe, the App Store storefront and IP location must both be US. Use Helium’s eligibility targeting when setting up your rollout.
 
 **Our recommended approach:** on every in-app screen with a button that opens web checkout, also offer an IAP option. This applies whether the button is on a paywall or a page before it; an IAP option somewhere earlier in the flow does not meet this recommendation.
 

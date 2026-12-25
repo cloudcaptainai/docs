@@ -1,7 +1,6 @@
 ---
 title: "Stripe Onboarding Guide"
 description: "Step-by-step Stripe setup for App2Web: connecting Stripe to Helium, products, paywalls, adding web checkout to your app, entitlements and testing."
-hidden: true
 noindex: true
 icon: "s"
 ---
@@ -10,6 +9,10 @@ import ApplePayReadiness from "/snippets/apple-pay-readiness.mdx";
 import App2WebEligibility from "/snippets/app2web-eligibility.mdx";
 
 Connect Stripe, build your checkout, and add the SDK calls below.
+
+<Info>
+  Helium must enable Stripe web checkout for your organization before you can connect Stripe for App2Web and link a hosted Stripe paywall. Contact Helium if you don't see these options.
+</Info>
 
 ## 1. Connect Stripe to Helium
 
@@ -20,7 +23,7 @@ Create a new account or connect an existing Stripe account.
 Sync your products and ensure the APPLE PAY DOMAIN status is Verified.
 
 <Info>
-  Helium does not yet support Stripe sandbox.
+  This guide covers the standard live Stripe setup. Don't assume a test build uses a Stripe sandbox account.
 </Info>
 
 ## 2. Adjust Stripe Products
@@ -230,7 +233,7 @@ If you use [RevenueCat alongside Stripe](https://www.revenuecat.com/docs/web/int
 
 Create a test audience with **Stripe eligible users** and the **`sandbox` or `debug` app environment**. Target your in-app App2Web paywall to it.
 
-**Stripe sandbox is not supported:** an app's `sandbox` or `debug` environment does not make the payment a test transaction.
+**This route uses live Stripe:** an app's `sandbox` or `debug` environment does not make the payment a test transaction. Use [simulation](/guides/app2web-previews) if you only need to check the experience. Get explicit approval before submitting any live test charge.
 
 - **Purchase:** open a real trigger → browser checkout → purchase → return to the app with an active entitlement. Confirm `hasActiveStripeEntitlement()` returns `true`.
 - **Dismiss or cancel checkout:** return to the expected screen without granting access or showing success.

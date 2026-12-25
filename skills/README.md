@@ -4,9 +4,10 @@ Skills that teach AI agents (Claude Code, Codex, Cursor and others) how to work 
 
 ```bash
 npx skills add cloudcaptainai/docs --skill helium-data-access
+npx skills add cloudcaptainai/docs --skill helium-diagnostics
 ```
 
-This folder is excluded from the published docs site by `.mintignore`. The install page is `data-access/agent-skill.mdx`.
+This folder is excluded from the published docs site by `.mintignore`. See the [Data Access skill page](https://docs.tryhelium.com/data-access/agent-skill) and the [diagnostic report guide](https://docs.tryhelium.com/guides/diagnostic-report) for setup and usage.
 
 ## Adding an investigation
 

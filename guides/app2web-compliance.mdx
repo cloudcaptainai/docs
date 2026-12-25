@@ -39,6 +39,31 @@ EU Paddle checkout requires iOS 26.4 or iPadOS 26.4 or later. Update your Xcode 
 
 On the next build to your device or distribution request in Xcode Organizer, Xcode will detect that the `.entitlements` file and cached provisioning profile don't match, and will request a new provisioning profile based on the latest App ID configuration to complete the code signing process. If your team uses manual signing, confirm that your regenerated provisioning profile includes `com.apple.developer.storekit.custom-purchase-link.allowed-regions`.
 
+### Configure the entitlement in Expo
+
+In an Expo app using Continuous Native Generation (`eas build` or `npx expo prebuild`), add the entitlement under `expo.ios.entitlements` in `app.json` (or `app.config.js`):
+
+```json app.json
+{
+  "expo": {
+    "ios": {
+      "entitlements": {
+        "com.apple.developer.storekit.custom-purchase-link.allowed-regions": [
+          "at", "be", "bg", "hr", "cy", "cz", "dk", "ee", "fi",
+          "fr", "de", "gr", "hu", "ie", "it", "lv", "lt", "lu",
+          "mt", "nl", "pl", "pt", "ro", "sk", "si", "es", "se"
+        ]
+      }
+    }
+  }
+}
+```
+
+EAS Build's automatic capability sync does not sync `com.apple.developer.storekit.custom-purchase-link.allowed-regions` to the Apple Developer Portal, so you also need to:
+
+1. Enable the capability manually on your App ID in the [Apple Developer website](https://developer.apple.com/help/account/manage-identifiers/enable-app-capabilities) (Certificates, Identifiers & Profiles → Identifiers).
+2. Regenerate your provisioning profile so it includes the entitlement (via `eas credentials` or manually if you manage signing yourself).
+
 Before submitting an EU build, check App Store Connect under **Business → Agreements** and **Tax Forms**: Apple may require completed agreements and tax forms (including an EU VAT ID) before allowing submission.
 
 ## Submitting your first build

@@ -27,17 +27,49 @@ Give the two options comparable visual weight: the same font size, similarly siz
 
 EU Paddle checkout is available in beta for select customers (contact Helium to enable). Unlike the US App Store storefront, enabling Paddle App2Web checkout on EU storefronts requires configuring and enabling an entitlement in Xcode, as outlined in Apple's [Payment options on the App Store in the EU](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/) guide.
 
-### Configure and enable an entitlement in Xcode
+### Configure and enable the entitlement
 
-EU Paddle checkout requires iOS 26.4 or iPadOS 26.4 or later. Update your Xcode project and entitlements property list to enable the entitlement and configure its metadata:
+EU Paddle checkout requires iOS 26.4 or iPadOS 26.4 or later.
 
-1. Enable the entitlement in the Xcode Capabilities library or on the [Apple Developer website](https://developer.apple.com/help/account/manage-identifiers/enable-app-capabilities) (Certificates, Identifiers & Profiles).
-2. Provide the following values for the entitlements:
-   1. **Key:** [`com.apple.developer.storekit.custom-purchase-link.allowed-regions`](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.storekit.custom-purchase-link.allowed-regions)
-   2. **Type:** Array of strings
-   3. **Value:** Include an entry for each EU member-state country code (ISO 3166-1 alpha-2) where your app supports alternative payment options. The 27 supported EU country codes are: Austria (`at`), Belgium (`be`), Bulgaria (`bg`), Croatia (`hr`), Cyprus (`cy`), Czechia (`cz`), Denmark (`dk`), Estonia (`ee`), Finland (`fi`), France (`fr`), Germany (`de`), Greece (`gr`), Hungary (`hu`), Ireland (`ie`), Italy (`it`), Latvia (`lv`), Lithuania (`lt`), Luxembourg (`lu`), Malta (`mt`), Netherlands (`nl`), Poland (`pl`), Portugal (`pt`), Romania (`ro`), Slovakia (`sk`), Slovenia (`si`), Spain (`es`), Sweden (`se`).
+<Tabs>
+  <Tab title="Xcode">
+    Update your Xcode project and entitlements property list to enable the entitlement and configure its metadata:
 
-On the next build to your device or distribution request in Xcode Organizer, Xcode will detect that the `.entitlements` file and cached provisioning profile don't match, and will request a new provisioning profile based on the latest App ID configuration to complete the code signing process. If your team uses manual signing, confirm that your regenerated provisioning profile includes `com.apple.developer.storekit.custom-purchase-link.allowed-regions`.
+    1. Enable the entitlement in the Xcode Capabilities library or on the [Apple Developer website](https://developer.apple.com/help/account/manage-identifiers/enable-app-capabilities) (Certificates, Identifiers & Profiles).
+    2. Provide the following values for the entitlements:
+       1. **Key:** [`com.apple.developer.storekit.custom-purchase-link.allowed-regions`](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.storekit.custom-purchase-link.allowed-regions)
+       2. **Type:** Array of strings
+       3. **Value:** Include an entry for each EU member-state country code (ISO 3166-1 alpha-2) where your app supports alternative payment options. The 27 supported EU country codes are: Austria (`at`), Belgium (`be`), Bulgaria (`bg`), Croatia (`hr`), Cyprus (`cy`), Czechia (`cz`), Denmark (`dk`), Estonia (`ee`), Finland (`fi`), France (`fr`), Germany (`de`), Greece (`gr`), Hungary (`hu`), Ireland (`ie`), Italy (`it`), Latvia (`lv`), Lithuania (`lt`), Luxembourg (`lu`), Malta (`mt`), Netherlands (`nl`), Poland (`pl`), Portugal (`pt`), Romania (`ro`), Slovakia (`sk`), Slovenia (`si`), Spain (`es`), Sweden (`se`).
+
+    On the next build to your device or distribution request in Xcode Organizer, Xcode will detect that the `.entitlements` file and cached provisioning profile don't match, and will request a new provisioning profile based on the latest App ID configuration to complete the code signing process. If your team uses manual signing, confirm that your regenerated provisioning profile includes `com.apple.developer.storekit.custom-purchase-link.allowed-regions`.
+  </Tab>
+  <Tab title="Expo">
+    In an Expo app using Continuous Native Generation (`eas build` or `npx expo prebuild`), add the entitlement under `expo.ios.entitlements` in `app.json` (or `app.config.js`):
+
+    ```json app.json
+    {
+      "expo": {
+        "ios": {
+          "entitlements": {
+            "com.apple.developer.storekit.custom-purchase-link.allowed-regions": [
+              "at", "be", "bg", "hr", "cy", "cz", "dk", "ee", "fi",
+              "fr", "de", "gr", "hu", "ie", "it", "lv", "lt", "lu",
+              "mt", "nl", "pl", "pt", "ro", "sk", "si", "es", "se"
+            ]
+          }
+        }
+      }
+    }
+    ```
+
+    EAS Build's automatic capability sync does not sync `com.apple.developer.storekit.custom-purchase-link.allowed-regions` to the Apple Developer Portal, so you also need to:
+
+    1. Enable the capability manually on your App ID in the [Apple Developer website](https://developer.apple.com/help/account/manage-identifiers/enable-app-capabilities) (Certificates, Identifiers & Profiles → Identifiers).
+    2. Regenerate your provisioning profile so it includes the entitlement (via `eas credentials` or manually if you manage signing yourself).
+  </Tab>
+</Tabs>
+
+### App Store Connect requirements
 
 Before submitting an EU build, check App Store Connect under **Business → Agreements** and **Tax Forms**: Apple may require completed agreements and tax forms (including an EU VAT ID) before allowing submission.
 

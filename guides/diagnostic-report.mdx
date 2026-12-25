@@ -14,7 +14,7 @@ On iOS and Android, use an SDK version that includes diagnostic reports:
   - **iOS:** `Helium.shared.getDiagnosticInfo().report`
   - **Android:** `Helium.getDiagnosticInfo().report`
   - **Expo:** Import `getDiagnosticInfo` from `expo-helium` 3.8.0 or later and read `getDiagnosticInfo()?.report`. The call returns `undefined` if the SDK can't read the snapshot.
-  - **Flutter:** In a `helium_flutter` release later than 3.3.18, read `(await HeliumFlutter().getDiagnosticInfo())?['report']`. The call returns `null` if the SDK can't read the snapshot. The map's other keys hold the individual report values and can change between SDK versions.
+  - **Flutter:** In `helium_flutter` 3.4.0 or later, read `(await HeliumFlutter().getDiagnosticInfo())?['report']`. The call returns `null` if the SDK can't read the snapshot. The map's other keys hold the individual report values and can change between SDK versions.
 
 For ordinary app triggers, setting `Helium.config.paywallNotShownDiagnosticDisplayEnabled = false` hides the dialog. Selecting **Do not show again on this device** also suppresses automatic appearances on that device. On iOS, you can clear the checkbox if you reopen the dialog from the fallback paywall banner for an ordinary app trigger. If you can't reopen the dialog, delete and reinstall the app to reset the preference. Make sure the SDK setting is also enabled.
 

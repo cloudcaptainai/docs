@@ -59,7 +59,7 @@ See [Build an App2Web paywall](/guides/build-app2web-paywall) for the walkthroug
 
 Choose your SDK, then enable checkout, identify your user, handle the return link, and add subscription management. Your app needs a [custom URL scheme](https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app) or [universal link](https://developer.apple.com/documentation/xcode/allowing-apps-and-websites-to-link-to-your-content) so checkout can return users to it.
 
-If you are enabling EU Paddle checkout (beta, available for select customers; contact Helium to enable), you need Helium iOS SDK 4.18.0+, iOS 26.4+ / iPadOS 26.4+, and to [configure and enable the Apple entitlement in Xcode](/guides/app2web-compliance#enabling-eu-storefronts).
+If you are enabling EU Paddle checkout (beta, available for select customers; contact Helium to enable), you need Helium iOS SDK 4.18.1+, iOS 26.4+ / iPadOS 26.4+, and to [configure and enable the Apple entitlement in Xcode](/guides/app2web-compliance#enabling-eu-storefronts).
 
 <Tabs>
   <Tab title="iOS (native, Helium 4.6.0+)">
@@ -342,7 +342,7 @@ To check the flow without any purchase, [App2Web previews](/guides/app2web-previ
 </Accordion>
 
 <Accordion title="App2Web paywall not appearing?">
-  For live US checkout, check that the App Store storefront and IP location are both US. For EU Paddle checkout (beta, select customers), check that the device is on an eligible EU-27 storefront, running iOS 26.4+ / iPadOS 26.4+ with Helium iOS SDK 4.18.0+, and has the [Xcode entitlement configured](/guides/app2web-compliance#enabling-eu-storefronts). Those checks don't apply to Paddle sandbox. For sandbox, first check the connected sandbox account, test build, synced price, and audience.
+  For live US checkout, check that the App Store storefront and IP location are both US. For EU Paddle checkout (beta, select customers), check that the device is on an eligible EU-27 storefront, running iOS 26.4+ / iPadOS 26.4+ with Helium iOS SDK 4.18.1+, and has the [Xcode entitlement configured](/guides/app2web-compliance#enabling-eu-storefronts). Those checks don't apply to Paddle sandbox. For sandbox, first check the connected sandbox account, test build, synced price, and audience.
 </Accordion>
 
 ## 8. Roll out your experiment

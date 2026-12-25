@@ -7,7 +7,7 @@ description: "The rules for US web payments, EU Xcode entitlement setup, and wha
 
 **App2Web is explicitly permitted on the US App Store storefront.** Apple’s [Guideline 3.1.1(a)](https://developer.apple.com/app-store/review/guidelines/#link-to-other-purchase-methods) allows apps to include buttons and links to web purchases without an external-purchase entitlement.
 
-**Eligibility depends on the user's App Store storefront, not just their physical location.** For US App2Web (Paddle and Stripe), the App Store storefront and IP location must both be US. EU Paddle checkout is available in beta for select customers (contact Helium to enable) across the 27 EU member-state storefronts on iOS 26.4+ / iPadOS 26.4+ with Helium iOS SDK 4.18.0+. Use Helium's eligibility targeting when setting up your rollout.
+**Eligibility depends on the user's App Store storefront, not just their physical location.** For US App2Web (Paddle and Stripe), the App Store storefront and IP location must both be US. EU Paddle checkout is available in beta for select customers (contact Helium to enable) across the 27 EU member-state storefronts on iOS 26.4+ / iPadOS 26.4+ with Helium iOS SDK 4.18.1+. Use Helium's eligibility targeting when setting up your rollout.
 
 **Our recommended approach:** on every in-app screen with a button that opens web checkout, also offer an IAP option. This applies whether the button is on a paywall or a page before it; an IAP option somewhere earlier in the flow does not meet this recommendation.
 
@@ -23,13 +23,15 @@ Give the two options comparable visual weight: the same font size, similarly siz
 
 ## Enabling EU storefronts
 
-EU Paddle checkout is available in beta for select customers (contact Helium to enable) and requires Helium iOS SDK 4.18.0+. Unlike the US App Store storefront, enabling Paddle App2Web checkout on EU storefronts requires configuring and enabling an entitlement in Xcode, as outlined in Apple's [Payment options on the App Store in the EU](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/) guide.
+<Badge color="blue">iOS 4.18.1+</Badge> <Badge color="orange">React Native 3.3.0+</Badge> <Badge color="gray">Expo 3.8.0+</Badge> <Badge color="purple">Flutter 3.4.0+</Badge>
+
+EU Paddle checkout is available in beta for select customers (contact Helium to enable). Unlike the US App Store storefront, enabling Paddle App2Web checkout on EU storefronts requires configuring and enabling an entitlement in Xcode, as outlined in Apple's [Payment options on the App Store in the EU](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/) guide.
 
 ### Configure and enable an entitlement in Xcode
 
-Once you've configured your app's App ID in Certificates, Identifiers & Profiles to include the entitlement, update your Xcode project and entitlements property list to list the entitlement and metadata. EU Paddle checkout requires iOS 26.4 or iPadOS 26.4 or later.
+EU Paddle checkout requires iOS 26.4 or iPadOS 26.4 or later. Update your Xcode project and entitlements property list to enable the entitlement and configure its metadata:
 
-1. Enable the entitlement in the Xcode Capabilities library or on the [Apple Developer website](https://developer.apple.com/help/account/manage-identifiers/enable-app-capabilities).
+1. Enable the entitlement in the Xcode Capabilities library or on the [Apple Developer website](https://developer.apple.com/help/account/manage-identifiers/enable-app-capabilities) (Certificates, Identifiers & Profiles).
 2. Provide the following values for the entitlements:
    1. **Key:** [`com.apple.developer.storekit.custom-purchase-link.allowed-regions`](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.storekit.custom-purchase-link.allowed-regions)
    2. **Type:** Array of strings
@@ -46,7 +48,7 @@ Before submitting an EU build, check App Store Connect under **Business → Agre
 Apple expects new functionality to be disclosed and accessible during review under [Guideline 2.3.1](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata). A gradual production rollout is different from keeping the feature out of review. Explaining the plan helps avoid the impression that you are bypassing that process.
 
 <Accordion title="Copy into Notes for Review (US only)">
-  Replace the bracketed details with how your submitted build actually works. For EU Paddle builds, describe Apple's external-purchase disclosure sheet, the external-browser handoff, and Paddle checkout instead of this US-only template.
+  Replace the bracketed details with how your submitted build actually works. If your build also supports EU Paddle checkout, consider adding a note describing Apple's external-purchase disclosure sheet, the external-browser handoff, and Paddle checkout.
 
   > This build includes an external purchase option available only to users on the United States App Store storefront, consistent with App Review Guideline 3.1.1(a), “Link to Other Purchase Methods.” Selecting this option opens our web checkout in [Safari / an in-app Safari browser (SFSafariViewController)], where users can complete payment before returning to the app. External purchase links are not shown in other storefronts.
   >

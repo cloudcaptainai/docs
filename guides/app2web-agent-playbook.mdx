@@ -111,6 +111,8 @@ Never recommend a live charge without explicit approval. Use simulation instead.
 
 Follow the [App2Web guide](/web-checkout/overview#set-up): connect and sync, prepare the iOS build, publish the web paywall, link and publish the in-app paywall, configure access, then target it in a workflow before testing. Before editing with MCP, call `get_paywall_editing_guide`. If your connector and editing guide support editing web links, MCP can stage the link in a draft. Only publishing in Dashboard changes live checkout.
 
+For [Paddle embedded checkout](/guides/app2web-embedded-checkout), use `get_paywall_editing_guide` to check which settings your connector can edit. Use [Web checkout: Test](/web-checkout/overview#test) for sandbox prerequisites and testing steps.
+
 ## Data Access
 
 If Data Access is enabled and your connector lists `get_app2web_test_run`, use the exact app bundle ID and a window of up to one hour. To check a live payment, supply the exact `paywall_session_id`. Without it, the tool only checks sandbox and debug sessions and matches sandbox payments; confirm any match is yours. Read SDK milestones and provider payment separately. The tool doesn't verify checkout routing or same-user access.

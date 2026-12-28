@@ -9,13 +9,13 @@ Embedded checkout offers card payments, and PayPal where available, through Padd
 
 ## What the buyer sees
 
-**Primary purchase button only:** See setup for the optional secondary button and troubleshooting for recovery actions.
+**Primary purchase button only:** The table and diagram assume the buyer is otherwise eligible for web checkout. If the live region check fails, buyers see **Web purchase not available**. Other checkout failures show their own messages, not the Apple Pay unavailable prompt. See setup for the optional secondary button and troubleshooting for recovery actions.
 
 | Configuration | Buyer can use Apple Pay | Buyer can't use Apple Pay |
 | --- | --- | --- |
 | **Enable other payment methods** off | Apple Pay | Apple Pay unavailable prompt |
 | **Enable other payment methods** on, **Allow checkout without Apple Pay** off, **Card-entry-only** off | Apple Pay | Apple Pay unavailable prompt |
-| **Enable other payment methods** on, **Allow checkout without Apple Pay** on, **Card-entry-only** off | Apple Pay | **Bottom sheet** for an eligible offer; otherwise, the Apple Pay unavailable prompt |
+| **Enable other payment methods** on, **Allow checkout without Apple Pay** on, **Card-entry-only** off | Apple Pay | If Apple Pay is unavailable: **Bottom sheet** if the offer qualifies for automatic routing; Apple Pay unavailable prompt if it doesn't |
 | **Enable other payment methods** on, **Card-entry-only checkout (no Apple Pay)** on | **Bottom sheet** for an eligible offer | **Bottom sheet** for an eligible offer |
 
 The selected offer needs a matching Paddle transaction, a valid token for its environment, and any required buyer verification. **Allow checkout without Apple Pay** doesn't bypass the prompt after a failed primary card checkout for that offer. Live checkout requires a US or EU IP country, separate from [storefront and workflow eligibility](/guides/app2web-compliance#what-the-rules-are). That IP check doesn't apply in sandbox. Card-entry-only mode handles already-owned, denied, unsupported, and plan-change offers separately without opening the form.
@@ -26,9 +26,10 @@ flowchart TD
     CardOnly -->|Yes| Offer{"Offer eligible?"}
     Offer -->|Yes| Sheet["Bottom sheet"]
     Offer -->|No| Other["Offer-specific outcome"]
-    CardOnly -->|No| Available{"Apple Pay available?"}
-    Available -->|Yes| ApplePay["Apple Pay"]
-    Available -->|No| Allowed{"Allow without Apple Pay on and offer eligible?"}
+    CardOnly -->|No| Status{"Checkout status?"}
+    Status -->|Apple Pay available| ApplePay["Apple Pay"]
+    Status -->|Apple Pay unavailable| Allowed{"Allow without Apple Pay on and offer eligible?"}
+    Status -->|Other checkout failure| Failure["Checkout-specific message"]
     Allowed -->|Yes| Sheet
     Allowed -->|No| Prompt["Apple Pay unavailable prompt"]
 ```

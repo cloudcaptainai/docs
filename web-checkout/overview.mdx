@@ -26,6 +26,8 @@ App2Web lets eligible iOS users buy from a web checkout and return to the app wi
   <Tab title="Paddle">
     Follow [Paddle onboarding](/guides/paddle-onboarding-guide) for account approval, the default payment link, Apple Pay, connection, and product sync. You're ready when you can select the intended prices in Helium. If you can't, check the account, key, and sync status.
 
+    For eligible organizations adding EU storefronts, follow [App2Web in the EU](/guides/app2web-eu) for Apple entitlement setup, localized pricing, and targeting.
+
     To offer card payments and PayPal where available, set up [embedded checkout](/guides/app2web-embedded-checkout).
   </Tab>
   <Tab title="Stripe">
@@ -50,7 +52,7 @@ Check the [minimum SDK versions for App2Web previews](/guides/paywall-previews#a
 
 <Tabs>
   <Tab title="Paddle">
-    If Helium has enabled Paddle sandbox for your organization, follow the [Paddle sandbox guide](/guides/app2web-paddle-sandbox-testing) to connect it and test on a supported build. Only omit the live eligibility preset for the connected sandbox test audience. Stop if the sandbox banner is missing or Apple Pay declines. If sandbox isn't enabled, use **Simulated purchase**, or get explicit approval for a live test and keep the **Paddle A2W Eligible** preset.
+    If Helium has enabled Paddle sandbox for your organization, follow the [Paddle sandbox guide](/guides/app2web-paddle-sandbox-testing) to connect it and test on a supported build. Only omit the live eligibility preset for the connected sandbox test audience. Stop if the sandbox banner is missing or Apple Pay declines. If sandbox isn't enabled, use **Simulated purchase**, or get explicit approval for a live test and use the preset for your test region: **Paddle A2W Eligible** for the US or **Paddle A2W Eligible (EU)** for the EU.
   </Tab>
   <Tab title="Stripe">
     Use an eligible internal audience and the [Stripe testing steps](/guides/stripe-onboarding-guide#testing). A debug or TestFlight build can still charge real money. Get explicit approval before the test charge; without it, stop at simulation.

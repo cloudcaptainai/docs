@@ -34,7 +34,7 @@ Go to **Settings → Integrations → Paddle** in the [Helium dashboard](https:/
 
 1. Create a trial price and a matching non-trial price in Paddle, then sync them to Helium.
 2. Link the trial and non-trial prices in Helium so the paywall can offer the appropriate purchase option.
-3. Use a **separate non-trial price for every trial offer** you launch—even if the amount is the same. This lets you identify which offer a non-trial purchase came from.
+3. Use a **separate non-trial price for every trial offer** you launch, even if the amount is the same. This lets you identify which offer a non-trial purchase came from.
 
 Helium limits trials to one per customer, including after cancellation. Trials require a payment method up front.
 </Accordion>
@@ -54,14 +54,14 @@ To offer card payments and PayPal where available, see [Embedded checkout with P
 <Accordion title="Supported platforms and languages">
   <App2WebEligibility />
 
-  Hosted paywalls currently support one language. On Android, the React Native and Flutter web-checkout APIs are safe no-ops; keep your regular IAP flow.
+  Hosted paywalls use the buyer's preferred language when you add translations in the editor's **Localization** panel and publish the paywall. On Android, the React Native and Flutter web-checkout APIs are safe no-ops; keep your regular IAP flow.
 </Accordion>
 
 ## 5. Add web checkout to your app
 
 Choose your SDK, then enable checkout, identify your user, handle the return link, and add subscription management. Your app needs a [custom URL scheme](https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app) or [universal link](https://developer.apple.com/documentation/xcode/allowing-apps-and-websites-to-link-to-your-content) so checkout can return users to it.
 
-If you are enabling EU Paddle checkout (beta, available for select customers; contact Helium to enable), you need Helium iOS SDK 4.18.1+, iOS 26.4+ / iPadOS 26.4+, and to [configure and enable the Apple entitlement in Xcode](/guides/app2web-compliance#enabling-eu-storefronts).
+If you're adding EU storefronts, follow [App2Web in the EU](/guides/app2web-eu) for beta eligibility, Apple entitlement setup, localized prices, and workflow targeting.
 
 <Tabs>
   <Tab title="iOS (native, Helium 4.6.0+)">
@@ -221,7 +221,7 @@ If you are enabling EU Paddle checkout (beta, available for select customers; co
     ```
 
     <Note>
-      `uriLinkStream` also emits the link that launched the app, so cold starts are covered — there is no separate initial-link step. If you use `app_links`, set `FlutterDeepLinkingEnabled` to `false` in `Info.plist` so Flutter's built-in deep-link handling doesn't consume the link first.
+      `uriLinkStream` also emits the link that launched the app, so cold starts are covered without a separate initial-link step. If you use `app_links`, set `FlutterDeepLinkingEnabled` to `false` in `Info.plist` so Flutter's built-in deep-link handling doesn't consume the link first.
     </Note>
 
     **Add a "Manage Subscription" button** so users can cancel or update payment methods via Paddle's customer portal. `launchUrl` comes from the [url_launcher](https://pub.dev/packages/url_launcher) package:
@@ -327,9 +327,9 @@ Set the app user ID before checkout. In the resulting Paddle transaction or subs
 
 ## 7. Test everything
 
-If Helium has enabled Paddle sandbox for your organization, connect it and follow the [Paddle sandbox guide](/guides/app2web-paddle-sandbox-testing). Only omit the **Paddle A2W Eligible** preset for the connected sandbox test audience. No sandbox banner means stop before paying.
+If Helium has enabled Paddle sandbox for your organization, connect it and follow the [Paddle sandbox guide](/guides/app2web-paddle-sandbox-testing). Only omit the live eligibility preset for the connected sandbox test audience. No sandbox banner means stop before paying.
 
-If sandbox isn't enabled, use **Simulated purchase** in [App2Web previews](/guides/app2web-previews), or get explicit approval for a live test and keep the **Paddle A2W Eligible** preset. Live checkout charges the payment method even on a test build.
+If sandbox isn't enabled, use **Simulated purchase** in [App2Web previews](/guides/app2web-previews), or get explicit approval for a live test and use the preset for your test region: **Paddle A2W Eligible** for the US or **Paddle A2W Eligible (EU)** for the EU. Live checkout charges the payment method even on a test build.
 
 - **Purchase:** open a real trigger → browser checkout → purchase → return to the app. Confirm access unlocks in your chosen entitlement system and `hasActivePaddleEntitlement()` returns `true`.
 - **Dismiss or cancel checkout:** return to the expected screen without granting access or showing success.
@@ -344,7 +344,7 @@ To check the flow without any purchase, [App2Web previews](/guides/app2web-previ
 </Accordion>
 
 <Accordion title="App2Web paywall not appearing?">
-  For live US checkout, check that the App Store storefront and IP location are both US. For EU Paddle checkout (beta, select customers), check that the device is on an eligible EU-27 storefront, running iOS 26.4+ / iPadOS 26.4+ with Helium iOS SDK 4.18.1+, and has the [Xcode entitlement configured](/guides/app2web-compliance#enabling-eu-storefronts). Those checks don't apply to Paddle sandbox. For sandbox, first check the connected sandbox account, test build, synced price, and audience.
+  For live US checkout, check that the App Store storefront and IP location are both US. For live EU checkout, check the [EU eligibility and troubleshooting steps](/guides/app2web-eu#test-and-troubleshoot). A connected Paddle sandbox can bypass live geography checks. For sandbox, first check the connected sandbox account, test build, synced price, and audience.
 </Accordion>
 
 ## 8. Roll out your experiment

@@ -10,7 +10,7 @@ Connect a Paddle sandbox account once, then buy your own App2Web subscription on
 
 ## Before you start
 
-- [ ] Helium has enabled Paddle sandbox for your organization. If the **Sandbox** tab is missing, ask Helium to enable it. Until then, use [Simulated purchase](/guides/app2web-previews#simulated-and-real-purchases), or get explicit approval for a live test and keep the **Paddle A2W Eligible** preset.
+- [ ] Helium has enabled Paddle sandbox for your organization. If the **Sandbox** tab is missing, ask Helium to enable it. Until then, use [Simulated purchase](/guides/app2web-previews#simulated-and-real-purchases), or get explicit approval for a live test and use the preset for your test region: **Paddle A2W Eligible** for the US or **Paddle A2W Eligible (EU)** for the EU.
 - [ ] Your live Paddle account is connected to Helium. If not, follow the [Paddle onboarding guide](/guides/paddle-onboarding-guide) first.
 - [ ] Your app runs Helium iOS SDK 4.15.0 or later (React Native 3.1.15, Expo 3.6.6, Flutter 3.3.16).
 - [ ] You have a [Paddle sandbox account](https://developer.paddle.com/build/tools/sandbox). It is free and separate from your live account.
@@ -26,9 +26,9 @@ You don't change any code. Helium picks the account from how the build was insta
 | TestFlight | Sandbox | No |
 | App Store | Live | Yes |
 
-- Test builds use your sandbox account only while one is connected. Without one, they use your live account, charge real money and follow the US-only purchase rules.
+- Test builds use your sandbox account only while one is connected. Without one, they use your live account, charge real money, and follow live eligibility rules: US checkout by default, with [EU Paddle checkout](/guides/app2web-eu) available to eligible buyers in enabled organizations.
 - App Store builds never use your sandbox account, so your customers are never affected.
-- Sandbox builds skip the US-only purchase rules: testers in any country can buy, with no VPN or US App Store account. The California consent modal still shows when it's enabled.
+- With a connected sandbox account, test builds can check out from any country, with no VPN or US App Store account. On an EU App Store storefront, use a build with the [EU entitlement and region setup](/guides/app2web-eu#configure-your-app). Real sandbox checkout still runs Apple's authorization, so expect Apple's disclosure before the browser opens unless the tester previously chose not to see the reminder. This does not verify live EU eligibility. The California consent modal still shows when it's enabled.
 
 ## 1. Prepare your sandbox account
 
@@ -64,7 +64,7 @@ Check which app backend the test build talks to. That backend must process your 
 
 Two ways to show it:
 
-- **A test audience.** Create an audience with the `sandbox` or `debug` app environment and target your App2Web paywall to it. Leave out the **Paddle A2W Eligible** preset: it requires US users, and sandbox builds don't.
+- **A test audience.** Create an audience with the `sandbox` or `debug` app environment and target your App2Web paywall to it. Leave out the live **Paddle A2W Eligible** and **Paddle A2W Eligible (EU)** presets for this connected sandbox test audience.
 - **Paywall previews.** In your test build, [triple-tap any Helium paywall](/guides/paywall-previews#preview-paywalls-from-your-app) and pick your App2Web paywall. Choose **Real purchase** if available, then verify the Paddle sandbox banner before paying. Preview settings do not switch provider accounts. Previews that include a Stripe checkout keep the [regional rules](/guides/app2web-previews#purchase-eligibility); if previews force simulation, use the test audience and call the real trigger instead.
 
 ## 4. Make a test purchase

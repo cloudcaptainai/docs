@@ -30,6 +30,20 @@ This guide covers the Paddle beta. If you haven't connected Paddle or enabled ex
 
 Live EU checkout requires iOS 26.4 or iPadOS 26.4 or later. The user's App Store storefront and IP country must both be in the EU-27, and StoreKit must confirm that the installed build can use Apple's external purchase link.
 
+### Child safety
+
+Under [Apple's EU child safety rules](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/#child-safety):
+
+- Apps in the Kids category can't link out to a website to buy.
+- Don't show out-of-app purchase offers to users under 13.
+- Put out-of-app offers behind a parental gate for users ages 13 to 17.
+
+Some EU storefronts use a higher minimum age for out-of-app offers. Helium's eligibility checks don't check age, so your app must exclude or gate users as required for their storefront.
+
+<Warning>
+  **Keep your payment setup for 12 months.** Once you select a payment option or combination, [Apple requires you to keep that choice across all EU storefronts for 12 months](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/).
+</Warning>
+
 ## Configure your app
 
 Follow Apple's [payment options for the EU App Store](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/) to enable the StoreKit External Purchases or Offers entitlement.
@@ -96,6 +110,8 @@ Before submitting an EU build, complete any outstanding agreements or tax forms 
 ## Target eligible users
 
 Add **Paddle A2W Eligible (EU)** to your workflow audience, then target that audience to the published **in-app paywall**, not the linked web paywall. The preset applies Helium's live eligibility checks, including Apple Pay availability and readiness. Keep a StoreKit purchase path available for users who don't qualify.
+
+When you offer both payment options in the EU, show Apple In-App Purchase at the same time as the web checkout link and make it at least as prominent as any other payment option shown. Follow [Apple's button and artwork rules](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/#iap-with-alternative-payments).
 
 ## What users see
 

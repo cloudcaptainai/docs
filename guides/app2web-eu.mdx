@@ -139,8 +139,10 @@ These screenshots show Apple's disclosure and the Paddle checkout that opens in 
 | Test | What it verifies |
 | --- | --- |
 | [Simulated purchase](/guides/app2web-previews#simulated-and-real-purchases) | Checkout and return UX without a provider transaction. It skips Apple's disclosure and does not verify entitlements or Apple reporting. |
-| [Connected Paddle sandbox](/guides/app2web-paddle-sandbox-testing) | A Paddle test transaction and access handling without a live charge. Sandbox can bypass live geography checks, so passing this test doesn't prove live EU routing or Apple reporting. Stop before paying if the sandbox banner is missing. |
-| Eligible EU build through a real app trigger | Verify the live EU audience on a physical device with an EU storefront and an EU IP country. When Apple shows the disclosure, check that Cancel doesn't open the browser and Continue opens Paddle with the expected VAT-inclusive price. Get explicit approval before making a live payment, then verify that the app reopens and the same user gets access. |
+| [Connected Paddle sandbox](/guides/app2web-paddle-sandbox-testing) | Test Apple's disclosure on an eligible EU device, complete a Paddle test purchase, and verify access without a live charge. Sandbox checkout can bypass the live geography checks, so this doesn't verify live EU audience routing or Apple reporting. Stop before paying if the sandbox banner is missing. |
+| Live EU checkout from your app's paywall | Open the paywall in your app using the trigger you configured in your workflow. On a physical device with an EU storefront and EU IP country, verify that the EU audience sees the intended paywall. When Apple shows the disclosure, check that Cancel doesn't open the browser and Continue opens Paddle with the expected VAT-inclusive price. Get explicit approval before making a live payment, then verify that the app reopens and the same user gets access. |
+
+Xcode and TestFlight builds use your connected Paddle sandbox by default. To test live EU routing on a native iOS test build without disconnecting sandbox, call `Helium.testing.useLiveWebCheckoutAccount()` before `Helium.shared.initialize(...)`. Purchases on that build charge real money.
 
 If eligible users only see StoreKit, check the org's beta enablement, workflow audience, device OS, SDK, storefront, IP country, and the entitlement and region metadata in the installed build. If the workflow won't save or a paywall can't publish, use the dashboard error to identify the price, product bucket, or paywall that needs to be fixed and synced or republished.
 
@@ -150,7 +152,11 @@ Apple requires you to report all external purchase tokens, including those that 
 
 Before opening the browser, the Helium SDK requests acquisition and services tokens when StoreKit returns a Continue result, not when the user cancels. Once reporting is configured, Helium reports associated Paddle purchases, renewals, refunds, and chargebacks. It also sends a report without line items for registered tokens that remain pending without transactions after a seven-day grace period.
 
-Before going live, confirm with Helium how to set up the App Store Connect **In-App Purchase key** for this app and how to configure [App Store Server Notifications V2](https://developer.apple.com/documentation/appstoreservernotifications) so Helium receives Apple's external purchase token notifications. Don't assume that connecting Paddle alone enables Apple reporting.
+Before going live, connect your App Store Connect **In-App Purchase API key** in Helium:
+
+1. In App Store Connect, go to **Users and Access → Integrations → In-App Purchase**. [Generate an In-App Purchase key](https://developer.apple.com/help/app-store-connect/configure-in-app-purchase-settings/generate-keys-for-in-app-purchases/), download its private key (`.p8`), and copy the **Key ID** and **Issuer ID**.
+2. As a Helium organization admin, go to **Integrations → Products → iOS**. Under **In-App Purchase API Key**, select **Configure**.
+3. Confirm the displayed **Bundle ID** matches your app. Enter the **Key ID** and **Issuer ID**, upload the **Private key (.p8)**, and select **Validate and save**.
 
 ## Submitting for App Review
 

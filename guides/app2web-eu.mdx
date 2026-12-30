@@ -88,7 +88,7 @@ Follow Apple's [payment options for the EU App Store](https://developer.apple.co
 
 ### Add the supported regions to Info.plist
 
-Add [`SKExternalPurchaseCustomLinkRegions`](https://developer.apple.com/documentation/bundleresources/information-property-list/skexternalpurchasecustomlinkregions) to your app's `Info.plist` as an array of strings. Use the same lowercase country codes you enabled in the entitlement. Helium uses StoreKit's `ExternalPurchaseCustomLink.showNotice(type:)` to show the disclosure. On Expo with Continuous Native Generation, set this key under `expo.ios.infoPlist` and rebuild. This property doesn't replace the signed entitlement.
+Helium uses StoreKit's `ExternalPurchaseCustomLink.showNotice(type:)`, which requires both the region array in the signed entitlement and [`SKExternalPurchaseCustomLinkRegions`](https://developer.apple.com/documentation/bundleresources/information-property-list/skexternalpurchasecustomlinkregions) in your app's `Info.plist`. Add the plist key as an array of strings with the same lowercase country codes as the entitlement. On Expo with Continuous Native Generation, set this key under `expo.ios.infoPlist` and rebuild.
 
 ### App Store Connect requirements
 
@@ -113,12 +113,14 @@ Add **Paddle A2W Eligible (EU)** to your workflow audience, then target that aud
 
 If you already offer App2Web in the US, create a separate EU audience or join **Paddle A2W Eligible** and **Paddle A2W Eligible (EU)** with **OR**. The audience builder defaults to **AND**, which would match no one, including your current US buyers.
 
-On every EU paywall with a web checkout button, you must also show Apple In-App Purchase on the same screen and make it at least as prominent as any other payment option shown. See [Apple's alternative payment requirements](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/#alternative-payment-requirements).
+[Apple's alternative payment requirements](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/#alternative-payment-requirements) allow either Apple In-App Purchase or an alternative payment option that users can complete within the app on the same screen as out-of-app offers. If you offer Apple In-App Purchase, it must appear at the same time and be at least as prominent as any other payment option shown.
+
+Helium's EU Paddle checkout opens in the browser, so include Apple In-App Purchase on the same screen as the web checkout button and make it at least as prominent.
 
 ## What users see
 
-1. The user chooses web checkout on the in-app paywall. Apple shows its external-purchase disclosure.
-2. If the user cancels, the browser doesn't open and no purchase is made. If they continue, Helium opens the linked Paddle checkout in the external browser.
+1. The user chooses web checkout on the in-app paywall. Apple shows its external-purchase disclosure when required. Users can turn off repeat reminders.
+2. If the user cancels the disclosure, the browser doesn't open and no purchase is made. If they continue or Apple doesn't show the disclosure, Helium opens the linked Paddle checkout in the external browser.
 3. After payment, the user returns to the app through the configured return link. Verify that your entitlement system grants access to the same user.
 
 These screenshots show Apple's disclosure and the Paddle checkout that opens in Safari. The recording uses a test catalog priced in USD.
@@ -138,13 +140,15 @@ These screenshots show Apple's disclosure and the Paddle checkout that opens in 
 | --- | --- |
 | [Simulated purchase](/guides/app2web-previews#simulated-and-real-purchases) | Checkout and return UX without a provider transaction. It skips Apple's disclosure and does not verify entitlements or Apple reporting. |
 | [Connected Paddle sandbox](/guides/app2web-paddle-sandbox-testing) | A Paddle test transaction and access handling without a live charge. Sandbox can bypass live geography checks, so passing this test doesn't prove live EU routing or Apple reporting. Stop before paying if the sandbox banner is missing. |
-| Eligible EU build through a real app trigger | Verify the live EU audience and Apple's disclosure on a physical device with an EU storefront and an EU IP country. Check that Cancel doesn't open the browser and Continue opens Paddle with the expected VAT-inclusive price. Get explicit approval before making a live payment, then verify that the app reopens and the same user gets access. |
+| Eligible EU build through a real app trigger | Verify the live EU audience on a physical device with an EU storefront and an EU IP country. When Apple shows the disclosure, check that Cancel doesn't open the browser and Continue opens Paddle with the expected VAT-inclusive price. Get explicit approval before making a live payment, then verify that the app reopens and the same user gets access. |
 
 If eligible users only see StoreKit, check the org's beta enablement, workflow audience, device OS, SDK, storefront, IP country, and the entitlement and region metadata in the installed build. If the workflow won't save or a paywall can't publish, use the dashboard error to identify the price, product bucket, or paywall that needs to be fixed and synced or republished.
 
 ## Apple reporting
 
-After the user continues through Apple's disclosure, Helium requests external purchase tokens from StoreKit. Helium uses those tokens to associate Paddle purchases, renewals, refunds, and chargebacks with Apple's [External Purchase Server API](https://developer.apple.com/documentation/externalpurchaseserverapi) reporting.
+Apple requires you to report all external purchase tokens, including those that don't result in a transaction, and any associated transactions through the [External Purchase Server API](https://developer.apple.com/documentation/externalpurchaseserverapi).
+
+Before opening the browser, the Helium SDK requests acquisition and services tokens when StoreKit returns a Continue result, not when the user cancels. Once reporting is configured, Helium reports associated Paddle purchases, renewals, refunds, and chargebacks. It also sends a report without line items for registered tokens that remain pending without transactions after a seven-day grace period.
 
 Before going live, confirm with Helium how to set up the App Store Connect **In-App Purchase key** for this app and how to configure [App Store Server Notifications V2](https://developer.apple.com/documentation/appstoreservernotifications) so Helium receives Apple's external purchase token notifications. Don't assume that connecting Paddle alone enables Apple reporting.
 
@@ -155,7 +159,7 @@ Disclose the EU web checkout in **Notes for Review**, even if you plan a gradual
 <Accordion title="Copy into Notes for Review for EU Paddle checkout">
   Replace the bracketed details with instructions for your submitted build. If the build also offers web checkout in the US, describe that separately.
 
-  > This build offers Paddle web checkout to eligible users on supported EU App Store storefronts. Tapping [web checkout button] shows Apple's external-purchase disclosure. If the user continues, the app opens Paddle checkout in the external browser. After payment, [return steps] takes the user back to the app.
+  > This build offers Paddle web checkout to eligible users on supported EU App Store storefronts. Tapping [web checkout button] shows Apple's external-purchase disclosure when required. If the user continues or Apple doesn't show the disclosure, the app opens Paddle checkout in the external browser. After payment, [return steps] takes the user back to the app.
   >
-  > To test both paths, use [test account and steps to reach the paywall on an eligible EU device]. Choose [web checkout button] to test the disclosure and browser handoff, or choose [in-app purchase button] to open the StoreKit purchase sheet.
+  > To test both paths, use [test account and steps to reach the paywall on an eligible EU device]. Choose [web checkout button] to test the browser handoff and the disclosure if shown, or choose [in-app purchase button] to open the StoreKit purchase sheet.
 </Accordion>

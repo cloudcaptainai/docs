@@ -1,0 +1,165 @@
+---
+title: "App2Web in the EU"
+description: "Set up Paddle web checkout for EU App Store storefronts, configure Apple’s entitlement, and test your checkout before launch."
+---
+
+App2Web brings web checkout beyond the US to all 27 EU App Store storefronts. Depending on the Apple and Paddle fees that apply to your app, you may keep more subscription revenue than with standard App Store in-app purchases. Paddle acts as the merchant of record, handling EU VAT and supporting checkout in local currencies.
+
+Helium shows Apple's required disclosure when applicable, captures external purchase tokens, and reports Paddle transactions to Apple once reporting is configured.
+
+## Availability and requirements
+
+<Badge color="blue">iOS 4.18.1+</Badge> <Badge color="orange">React Native 3.3.0+</Badge> <Badge color="gray">Expo 3.8.0+</Badge> <Badge color="purple">Flutter 3.4.0+</Badge>
+
+EU App2Web support is starting with Paddle. Support for other payment providers is in progress.
+
+| Payment provider | EU App2Web status | Notes |
+| --- | --- | --- |
+| Paddle | Beta | Available to select customers. Contact Helium to enable it for your organization. |
+| Stripe and other payment providers | In progress | Not yet available in the EU. |
+
+This guide covers the Paddle beta. If you haven't connected Paddle or enabled external web checkout in your app, start with [Paddle onboarding](/guides/paddle-onboarding-guide).
+
+<Warning>
+  **Use VAT-inclusive Paddle pricing.** Your Paddle prices must include VAT in all 27 EU countries. We recommend **Automatic by location**: it includes VAT in EU prices and keeps US prices tax-exclusive. **Included in price** also applies to US buyers, so Paddle deducts any applicable US sales tax from the listed price.
+</Warning>
+
+<Warning>
+  **Set up your EU VAT ID before submitting for review.** Check **Business → Agreements** and **Tax Forms** in App Store Connect. If Apple requires an EU VAT ID and it's missing, App Store Connect blocks submission for review when the attached build includes the EU external purchase entitlement. If you need to submit before your VAT ID is in place, replace the attached build with one that doesn't include the entitlement and submit that build for review.
+</Warning>
+
+Live EU checkout requires iOS 26.4 or iPadOS 26.4 or later. The user's App Store storefront and IP country must both be in the EU-27, and StoreKit must confirm that the installed build can use Apple's external purchase link.
+
+### Child safety
+
+Under [Apple's EU child safety rules](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/#child-safety):
+
+- Apps in the Kids category can't link out to a website to buy.
+- Don't show out-of-app purchase offers to users under 13.
+- Put out-of-app offers behind a parental gate for users ages 13 to 17.
+
+Some EU storefronts use a higher minimum age for out-of-app offers. Helium's eligibility checks don't check age, so your app must exclude or gate users as required for their storefront.
+
+<Warning>
+  **Keep your payment setup for 12 months.** Once you select a payment option or combination, [Apple requires you to keep that choice across all EU storefronts for 12 months](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/).
+</Warning>
+
+## Configure your app
+
+Follow Apple's [payment options for the EU App Store](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/) to enable the StoreKit External Purchases or Offers entitlement.
+
+<Tabs>
+  <Tab title="Xcode">
+    Update your Xcode project and entitlements property list to enable the entitlement and configure its metadata:
+
+    1. Enable the entitlement in the Xcode Capabilities library or on the [Apple Developer website](https://developer.apple.com/help/account/manage-identifiers/enable-app-capabilities) (Certificates, Identifiers & Profiles).
+    2. Provide the following values for the entitlements:
+       1. **Key:** [`com.apple.developer.storekit.custom-purchase-link.allowed-regions`](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.storekit.custom-purchase-link.allowed-regions)
+       2. **Type:** Array of strings
+       3. **Value:** Include an entry for each EU member-state country code (ISO 3166-1 alpha-2) where your app supports alternative payment options. The 27 supported EU country codes are: Austria (`at`), Belgium (`be`), Bulgaria (`bg`), Croatia (`hr`), Cyprus (`cy`), Czechia (`cz`), Denmark (`dk`), Estonia (`ee`), Finland (`fi`), France (`fr`), Germany (`de`), Greece (`gr`), Hungary (`hu`), Ireland (`ie`), Italy (`it`), Latvia (`lv`), Lithuania (`lt`), Luxembourg (`lu`), Malta (`mt`), Netherlands (`nl`), Poland (`pl`), Portugal (`pt`), Romania (`ro`), Slovakia (`sk`), Slovenia (`si`), Spain (`es`), Sweden (`se`).
+
+    On the next build to your device or distribution request in Xcode Organizer, Xcode will detect that the `.entitlements` file and cached provisioning profile don't match, and will request a new provisioning profile based on the latest App ID configuration to complete the code signing process. If your team uses manual signing, confirm that your regenerated provisioning profile includes `com.apple.developer.storekit.custom-purchase-link.allowed-regions`.
+  </Tab>
+  <Tab title="Expo">
+    In an Expo app using Continuous Native Generation (`eas build` or `npx expo prebuild`), add the entitlement under `expo.ios.entitlements` in `app.json` (or `app.config.js`):
+
+    ```json app.json
+    {
+      "expo": {
+        "ios": {
+          "entitlements": {
+            "com.apple.developer.storekit.custom-purchase-link.allowed-regions": [
+              "at", "be", "bg", "hr", "cy", "cz", "dk", "ee", "fi",
+              "fr", "de", "gr", "hu", "ie", "it", "lv", "lt", "lu",
+              "mt", "nl", "pl", "pt", "ro", "sk", "si", "es", "se"
+            ]
+          }
+        }
+      }
+    }
+    ```
+
+    EAS Build's automatic capability sync does not sync `com.apple.developer.storekit.custom-purchase-link.allowed-regions` to the Apple Developer Portal, so you also need to:
+
+    1. Enable the capability manually on your App ID in the [Apple Developer website](https://developer.apple.com/help/account/manage-identifiers/enable-app-capabilities) (Certificates, Identifiers & Profiles → Identifiers).
+    2. Regenerate your provisioning profile so it includes the entitlement (via `eas credentials` or manually if you manage signing yourself).
+  </Tab>
+</Tabs>
+
+### Add the supported regions to Info.plist
+
+Helium uses StoreKit's `ExternalPurchaseCustomLink.showNotice(type:)`, which requires both the region array in the signed entitlement and [`SKExternalPurchaseCustomLinkRegions`](https://developer.apple.com/documentation/bundleresources/information-property-list/skexternalpurchasecustomlinkregions) in your app's `Info.plist`. Add the plist key as an array of strings with the same lowercase country codes as the entitlement. On Expo with Continuous Native Generation, set this key under `expo.ios.infoPlist` and rebuild.
+
+### App Store Connect requirements
+
+Before submitting an EU build, complete any outstanding agreements or tax forms in App Store Connect.
+
+## Prepare products and publish paywalls
+
+1. On each Paddle price in your product buckets, including trial prices, explicitly set the tax mode to **Automatic by location** or **Included in price**. The account default doesn't work for the EU, even if it's **Automatic by location**. After changing the tax mode, sync products again in Helium (step 3).
+2. Configure localized pricing for all 27 EU countries. Prices on a given paywall must resolve to the same currency for each country: EUR or a supported local currency. Enable Paddle's automatic currency conversion or set country-specific price overrides. If you offer a paid trial, localize its upfront price too, or use a free trial. Remove any bucket discount that prevents localization.
+3. In Helium, select **Sync Products**. The Paddle API key needs **Transactions: Read** permission for the localized pricing sync. Check your product buckets use the synced prices.
+4. Open and republish both the linked web paywall and the in-app paywall so their published versions use dynamic pricing. See [Build an App2Web paywall](/guides/build-app2web-paywall) for linking steps.
+
+### Localization
+
+**Prices, currencies, and paid trials.** Helium syncs Paddle's country-specific price previews and sends the buyer's VAT-inclusive price in the app's launch response. The hosted web paywall uses totals from Paddle checkout when available. Opening and republishing both paywalls after syncing refreshes outdated product files. If both paywalls already display dynamic product prices, no editor prompt is needed. If either shows a hardcoded price or paid-trial amount, ask the paywall editor to use the dynamic product value instead.
+
+**Paywall copy and checkout language.** EU targeting doesn't translate your headlines, buttons, or other custom copy. In the editor's **Localization** panel, add languages, translate the strings, and publish each paywall you translated. If custom text isn't linked to a translation key, ask the paywall editor to make it translatable. The hosted paywall uses the buyer's preferred language when translations are available. Paddle's inline checkout chooses a supported language separately, based on the buyer's language preferences.
+
+## Target eligible users
+
+Add **Paddle A2W Eligible (EU)** to your workflow audience, then target that audience to the published **in-app paywall**, not the linked web paywall. The preset applies Helium's live eligibility checks, including Apple Pay availability and readiness. Keep a StoreKit purchase path available for users who don't qualify.
+
+If you already offer App2Web in the US, create a separate EU audience or join **Paddle A2W Eligible** and **Paddle A2W Eligible (EU)** with **OR**. The audience builder defaults to **AND**, which would match no one, including your current US buyers.
+
+[Apple's alternative payment requirements](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/#alternative-payment-requirements) allow either Apple In-App Purchase or an alternative payment option that users can complete within the app on the same screen as out-of-app offers. If you offer Apple In-App Purchase, it must appear at the same time and be at least as prominent as any other payment option shown.
+
+Helium's EU Paddle checkout opens in the browser, so include Apple In-App Purchase on the same screen as the web checkout button and make it at least as prominent.
+
+## What users see
+
+1. The user chooses web checkout on the in-app paywall. Apple shows its external-purchase disclosure when required. Users can turn off repeat reminders.
+2. If the user cancels the disclosure, the browser doesn't open and no purchase is made. If they continue or Apple doesn't show the disclosure, Helium opens the linked Paddle checkout in the external browser.
+3. After payment, the user returns to the app through the configured return link. Verify that your entitlement system grants access to the same user.
+
+These screenshots show Apple's disclosure and the Paddle checkout that opens in Safari. The recording uses a test catalog priced in USD.
+
+<Columns cols={2}>
+  <Frame caption="Apple's external-purchase disclosure">
+    ![Apple's external-purchase disclosure with Continue and Cancel buttons](/images/app2web-eu/apple-disclosure.png)
+  </Frame>
+  <Frame caption="Paddle test checkout in Safari">
+    ![Paddle checkout in Safari with a test purchase banner and subscription plans](/images/app2web-eu/paddle-checkout.png)
+  </Frame>
+</Columns>
+
+## Test and troubleshoot
+
+| Test | What it verifies |
+| --- | --- |
+| [Simulated purchase](/guides/app2web-previews#simulated-and-real-purchases) | Checkout and return UX without a provider transaction. It skips Apple's disclosure and does not verify entitlements or Apple reporting. |
+| [Connected Paddle sandbox](/guides/app2web-paddle-sandbox-testing) | A Paddle test transaction and access handling without a live charge. Sandbox can bypass live geography checks, so passing this test doesn't prove live EU routing or Apple reporting. Stop before paying if the sandbox banner is missing. |
+| Eligible EU build through a real app trigger | Verify the live EU audience on a physical device with an EU storefront and an EU IP country. When Apple shows the disclosure, check that Cancel doesn't open the browser and Continue opens Paddle with the expected VAT-inclusive price. Get explicit approval before making a live payment, then verify that the app reopens and the same user gets access. |
+
+If eligible users only see StoreKit, check the org's beta enablement, workflow audience, device OS, SDK, storefront, IP country, and the entitlement and region metadata in the installed build. If the workflow won't save or a paywall can't publish, use the dashboard error to identify the price, product bucket, or paywall that needs to be fixed and synced or republished.
+
+## Apple reporting
+
+Apple requires you to report all external purchase tokens, including those that don't result in a transaction, and any associated transactions through the [External Purchase Server API](https://developer.apple.com/documentation/externalpurchaseserverapi).
+
+Before opening the browser, the Helium SDK requests acquisition and services tokens when StoreKit returns a Continue result, not when the user cancels. Once reporting is configured, Helium reports associated Paddle purchases, renewals, refunds, and chargebacks. It also sends a report without line items for registered tokens that remain pending without transactions after a seven-day grace period.
+
+Before going live, confirm with Helium how to set up the App Store Connect **In-App Purchase key** for this app and how to configure [App Store Server Notifications V2](https://developer.apple.com/documentation/appstoreservernotifications) so Helium receives Apple's external purchase token notifications. Don't assume that connecting Paddle alone enables Apple reporting.
+
+## Submitting for App Review
+
+Disclose the EU web checkout in **Notes for Review**, even if you plan a gradual rollout. Give reviewers working instructions to access both Paddle and StoreKit. See [App2Web compliance](/guides/app2web-compliance#submitting-your-first-build) for general review guidance.
+
+<Accordion title="Copy into Notes for Review for EU Paddle checkout">
+  Replace the bracketed details with instructions for your submitted build. If the build also offers web checkout in the US, describe that separately.
+
+  > This build offers Paddle web checkout to eligible users on supported EU App Store storefronts. Tapping [web checkout button] shows Apple's external-purchase disclosure when required. If the user continues or Apple doesn't show the disclosure, the app opens Paddle checkout in the external browser. After payment, [return steps] takes the user back to the app.
+  >
+  > To test both paths, use [test account and steps to reach the paywall on an eligible EU device]. Choose [web checkout button] to test the browser handoff and the disclosure if shown, or choose [in-app purchase button] to open the StoreKit purchase sheet.
+</Accordion>

@@ -29,6 +29,10 @@ Open **Helium dashboard → hosted Paddle paywall editor → Paywall Settings �
    - **Apple Pay only**: Keep Apple Pay without offering embedded checkout.
 2. With **Apple Pay + Card/PayPal**, optionally add a separate **Pay with Card or PayPal** button so buyers can choose embedded checkout even when Apple Pay is available. Under **Pay Another Way button**, click **Add “Pay with Card or PayPal” button** to start an AI edit. Wait for it to finish before publishing.
 
+<Note>
+  Checkout methods don't change who reaches the web paywall. Both **Paddle A2W Eligible** and **Paddle A2W Eligible (EU)** require Apple Pay to be available on the device. On iOS, they also exclude buyers whose browser has no usable Apple Pay card. Turning off [web billing issue detection](/guides/paddle-onboarding-guide#5-add-web-checkout-to-your-app) removes the card requirement, not the device requirement.
+</Note>
+
 ### What buyers see
 
 <Frame caption="When the primary button routes to embedded checkout, tapping Continue opens the card or PayPal bottom sheet on the same paywall.">
@@ -59,6 +63,7 @@ Settings apply per paywall version. Use **Save and Publish**, or **Publish Draft
 
 ## Troubleshoot embedded checkout
 
+- **Buyers without Apple Pay never reach the web paywall:** Both **Paddle A2W Eligible** and **Paddle A2W Eligible (EU)** exclude devices without Apple Pay. Turning off [web billing issue detection](/guides/paddle-onboarding-guide#5-add-web-checkout-to-your-app) only helps iOS buyers who have Apple Pay on their device but no usable card in their browser.
 - **Missing Checkout methods:** On a hosted Paddle paywall, ask [Helium support](mailto:support@tryhelium.com) to enable embedded checkout.
 - **Missing secondary button:** The button is hidden in **Simulated purchase** mode. If it's missing in **Real purchase** mode, select **Apple Pay + Card/PayPal** and confirm the AI edit finished and was published. Selecting the checkout method doesn't add the button.
 - **Missing PayPal:** Enable it in **Paddle Dashboard → Checkout → Checkout settings**. Paddle shows it only for supported currencies.

@@ -21,7 +21,7 @@ EU App2Web support is starting with Paddle. Support for other payment providers 
 This guide covers the Paddle beta. If you haven't connected Paddle or enabled external web checkout in your app, start with [Paddle onboarding](/guides/paddle-onboarding-guide).
 
 <Warning>
-  **Use VAT-inclusive Paddle pricing.** Your Paddle prices must include VAT in all 27 EU countries. Set the tax mode to **Included in price** or **Automatic by location**.
+  **Use VAT-inclusive Paddle pricing.** Your Paddle prices must include VAT in all 27 EU countries. We recommend **Automatic by location**: it includes VAT in EU prices and keeps US prices tax-exclusive. **Included in price** also applies to US buyers, so Paddle deducts any applicable US sales tax from the listed price.
 </Warning>
 
 <Warning>
@@ -110,6 +110,8 @@ Before submitting an EU build, complete any outstanding agreements or tax forms 
 ## Target eligible users
 
 Add **Paddle A2W Eligible (EU)** to your workflow audience, then target that audience to the published **in-app paywall**, not the linked web paywall. The preset applies Helium's live eligibility checks, including Apple Pay availability and readiness. Keep a StoreKit purchase path available for users who don't qualify.
+
+If you already offer App2Web in the US, create a separate EU audience or join **Paddle A2W Eligible** and **Paddle A2W Eligible (EU)** with **OR**. The audience builder defaults to **AND**, which would match no one, including your current US buyers.
 
 When you offer both payment options in the EU, show Apple In-App Purchase at the same time as the web checkout link and make it at least as prominent as any other payment option shown. Follow [Apple's button and artwork rules](https://developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/#iap-with-alternative-payments).
 

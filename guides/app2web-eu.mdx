@@ -96,7 +96,7 @@ Before submitting an EU build, complete any outstanding agreements or tax forms 
 
 ## Prepare products and publish paywalls
 
-1. Check the tax mode on every Paddle price in your product buckets, including trial prices.
+1. On each Paddle price in your product buckets, including trial prices, explicitly set the tax mode to **Automatic by location** or **Included in price**. The account default doesn't work for the EU, even if it's **Automatic by location**. After changing the tax mode, sync products again in Helium (step 3).
 2. Configure localized pricing for all 27 EU countries. Prices on a given paywall must resolve to the same currency for each country: EUR or a supported local currency. Enable Paddle's automatic currency conversion or set country-specific price overrides. If you offer a paid trial, localize its upfront price too, or use a free trial. Remove any bucket discount that prevents localization.
 3. In Helium, select **Sync Products**. The Paddle API key needs **Transactions: Read** permission for the localized pricing sync. Check your product buckets use the synced prices.
 4. Open and republish both the linked web paywall and the in-app paywall so their published versions use dynamic pricing. See [Build an App2Web paywall](/guides/build-app2web-paywall) for linking steps.

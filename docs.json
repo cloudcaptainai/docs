@@ -157,6 +157,7 @@
                 "icon": "plug",
                 "pages": [
                   "guides/paddle-onboarding-guide",
+                  "guides/app2web-eu",
                   "guides/stripe-onboarding-guide",
                   "guides/build-app2web-paywall"
                 ],

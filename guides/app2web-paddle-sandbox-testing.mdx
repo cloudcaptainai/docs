@@ -26,9 +26,9 @@ You don't change any code. Helium picks the account from how the build was insta
 | TestFlight | Sandbox | No |
 | App Store | Live | Yes |
 
-- Test builds use your sandbox account only while one is connected. Without one, they use your live account, charge real money and follow the US-only purchase rules.
+- Test builds use your sandbox account only while one is connected. Without one, they use your live account, charge real money, and follow live eligibility rules: US checkout by default, with [EU Paddle checkout](/guides/app2web-eu) available to eligible buyers in enabled organizations.
 - App Store builds never use your sandbox account, so your customers are never affected.
-- Sandbox builds skip the US-only purchase rules: testers in any country can buy, with no VPN or US App Store account. The California consent modal still shows when it's enabled.
+- With a connected sandbox account, test builds can check out from any country, with no VPN or US App Store account. This does not verify live EU eligibility. The California consent modal still shows when it's enabled.
 
 ## 1. Prepare your sandbox account
 
@@ -64,7 +64,7 @@ Check which app backend the test build talks to. That backend must process your 
 
 Two ways to show it:
 
-- **A test audience.** Create an audience with the `sandbox` or `debug` app environment and target your App2Web paywall to it. Leave out the **Paddle A2W Eligible** preset: it requires US users, and sandbox builds don't.
+- **A test audience.** Create an audience with the `sandbox` or `debug` app environment and target your App2Web paywall to it. Leave out the live **Paddle A2W Eligible** and **Paddle A2W Eligible (EU)** presets for this connected sandbox test audience.
 - **Paywall previews.** In your test build, [triple-tap any Helium paywall](/guides/paywall-previews#preview-paywalls-from-your-app) and pick your App2Web paywall. Choose **Real purchase** if available, then verify the Paddle sandbox banner before paying. Preview settings do not switch provider accounts. Previews that include a Stripe checkout keep the [regional rules](/guides/app2web-previews#purchase-eligibility); if previews force simulation, use the test audience and call the real trigger instead.
 
 ## 4. Make a test purchase

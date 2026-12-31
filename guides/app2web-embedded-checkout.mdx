@@ -1,0 +1,78 @@
+---
+title: "Embedded checkout with Paddle"
+description: "Offer card payments and PayPal where available on your Paddle App2Web paywall."
+sidebarTitle: "Embedded checkout"
+icon: "credit-card"
+---
+
+Let buyers who can't or prefer not to use Apple Pay finish their purchase without leaving your paywall. Embedded checkout uses Paddle's one-page inline form for card payments and PayPal where available.
+
+<Frame caption="Paddle's embedded checkout bottom sheet on an example App2Web paywall.">
+  <img src="/images/app2web-embedded-checkout/embedded-bottom-sheet.png" alt="Paddle checkout bottom sheet showing Card and PayPal, the card form, and the Subscribe now button" style={{ maxWidth: "320px", margin: "0 auto" }} />
+</Frame>
+
+## Before you start
+
+Use this guide if you manage a [hosted Paddle App2Web paywall](/guides/build-app2web-paywall#link-the-hosted-web-paywall). Your organization needs embedded checkout enabled. If you don't see **Checkout methods**, contact [Helium support](mailto:support@tryhelium.com).
+
+## Decide how buyers reach card or PayPal
+
+Open **Helium dashboard → hosted Paddle paywall editor → Paywall Settings → Paddle settings**.
+
+<Frame caption="In Paddle settings: 1. Checkout methods, 2. Open Card/PayPal when Apple Pay is unavailable, 3. Pay Another Way button.">
+  <img src="/images/app2web-embedded-checkout/paddle-settings.png" alt="Paddle settings with all three Checkout methods options, the switch for opening Card or PayPal when Apple Pay is unavailable, and the optional button setting highlighted" style={{ maxWidth: "490px", margin: "0 auto" }} />
+</Frame>
+
+1. Under **Checkout methods**, choose how the primary purchase button works:
+   - **Apple Pay + Card/PayPal** (recommended): Keep Apple Pay first. Turn on **Open Card/PayPal when Apple Pay is unavailable** to open the embedded bottom sheet for eligible offers when Apple Pay isn't available. If the switch was never set and **Block risky cards** is off (the default on new web paywalls), it's already on when you select this option. Check it before publishing.
+   - **Card & PayPal only**: Skip Apple Pay and open the bottom sheet directly for eligible offers. This option is unavailable if your organization requires unknown Paddle customers to verify.
+   - **Apple Pay only**: Keep Apple Pay without offering embedded checkout.
+2. With **Apple Pay + Card/PayPal**, optionally add a separate **Pay with Card or PayPal** button so buyers can choose embedded checkout even when Apple Pay is available. Under **Pay Another Way button**, click **Add “Pay with Card or PayPal” button** to start an AI edit. Wait for it to finish before publishing.
+
+<Note>
+  Checkout methods don't change who reaches the web paywall. Both **Paddle A2W Eligible** and **Paddle A2W Eligible (EU)** require Apple Pay to be available on the device. On iOS, they also exclude buyers whose browser has no usable Apple Pay card. Turning off [web billing issue detection](/guides/paddle-onboarding-guide#5-add-web-checkout-to-your-app) removes the card requirement, not the device requirement.
+</Note>
+
+### What buyers see
+
+<Frame caption="When the primary button routes to embedded checkout, tapping Continue opens the card or PayPal bottom sheet on the same paywall.">
+  <img src="/images/app2web-embedded-checkout/cta-to-sheet.png" alt="Two frames showing the highlighted Continue button on a fitness paywall, followed by the Paddle bottom sheet with Card and PayPal" />
+</Frame>
+
+<Frame caption="The optional Pay with Card or PayPal button below the primary purchase button.">
+  <img src="/images/app2web-embedded-checkout/secondary-button.png" alt="Fitness paywall with monthly and annual plans and a Pay with Card or PayPal button below Continue" style={{ maxWidth: "320px", margin: "0 auto" }} />
+</Frame>
+
+## Configure in Paywall Settings
+
+- **Place and style the form:** Under **Checkout presentation → Display style**, choose **Inline** (default) or **Bottom sheet** for secondary and recovery checkout. Without an inline container, both use a sheet. This setting doesn't change the primary checkout's sheet. **Card & PayPal only** locks it to **Bottom sheet**. Use **Inline background** for Inline, or **Sheet background** and **Sheet scroll area** for Bottom sheet. Paddle's form follows the buyer's device theme and account-wide palettes in **Paddle Dashboard → Checkout → Checkout settings → Styling**.
+- **Offer PayPal:** Enable it in **Paddle Dashboard → Checkout → Checkout settings**. Paddle only shows it for supported currencies.
+
+Settings apply per paywall version. Use **Save and Publish**, or **Publish Draft** if already saved.
+
+<Warning>
+  Turning on **Open Card/PayPal when Apple Pay is unavailable** or selecting **Card & PayPal only** turns off **Block risky cards**. Even when on, it applies only to Apple Pay, not the secondary or recovery form. **Change card** in the risky-card prompt can open embedded checkout.
+</Warning>
+
+## Test before going live
+
+- [ ] Publish the paywall version with **Save and Publish** or **Publish Draft**.
+- [ ] Preview each enabled path: Apple Pay, the card or PayPal bottom sheet, and any secondary button. To test the embedded form, choose **Real purchase** with a connected Paddle sandbox, or run an explicitly approved live test. **Simulated purchase** doesn't open the embedded form.
+- [ ] Complete a [sandbox checkout](/web-checkout/overview#test). For card payments, use a [Paddle test card](https://developer.paddle.com/concepts/payment-methods/card/#test-payment-method), such as `4242 4242 4242 4242`. Paddle sandbox rejects real card numbers in the embedded form. For PayPal, enable it in the Paddle sandbox dashboard and sign in with a [PayPal sandbox account](https://developer.paddle.com/concepts/payment-methods/paypal/#test-paypal).
+- [ ] Confirm the same buyer returns to your app with active access.
+
+## Troubleshoot embedded checkout
+
+- **Buyers without Apple Pay never reach the web paywall:** Both **Paddle A2W Eligible** and **Paddle A2W Eligible (EU)** exclude devices without Apple Pay. Turning off [web billing issue detection](/guides/paddle-onboarding-guide#5-add-web-checkout-to-your-app) only helps iOS buyers who have Apple Pay on their device but no usable card in their browser.
+- **Missing Checkout methods:** On a hosted Paddle paywall, ask [Helium support](mailto:support@tryhelium.com) to enable embedded checkout.
+- **Missing secondary button:** The button is hidden in **Simulated purchase** mode. If it's missing in **Real purchase** mode, select **Apple Pay + Card/PayPal** and confirm the AI edit finished and was published. Selecting the checkout method doesn't add the button.
+- **Missing PayPal:** Enable it in **Paddle Dashboard → Checkout → Checkout settings**. Paddle shows it only for supported currencies.
+- **Primary button doesn't open the form:** **Simulated purchase** mode skips the embedded form. With **Card & PayPal only**, it shows a simulated success message instead. In **Real purchase** mode, automatic routing requires a matching Paddle transaction, a valid token for its environment, and any required buyer verification. With **Apple Pay + Card/PayPal**, automatic routing only handles Apple Pay unavailability and doesn't retry a failed primary card route for that offer. If Apple Pay is unavailable and checkout can't open automatically, buyers see the Apple Pay unavailable prompt. **Card & PayPal only** handles already-owned, denied, unsupported, and plan-change offers separately without opening the form.
+- **Web purchase not available:** Live checkout requires a US or EU IP country, separate from [storefront and workflow eligibility](/guides/app2web-compliance#what-the-rules-are). The IP check doesn't apply in sandbox. Other checkout failures show their own messages, not the Apple Pay unavailable prompt.
+- **Recovery:** Eligible buyers see **Use a card** when Apple Pay is unavailable or **Change card** in certain Apple Pay decline or risky-card prompts. On Apple Pay dismissal, eligible buyers see **Pay another way** once per paywall session unless a custom close handler or web Second Try takes over. Closing embedded checkout can trigger a configured [web Second Try](/guides/recommended-app2web-experiments#give-web-checkout-a-second-try).
+- **Checkout errors:** Retry recoverable declines in the form. If it can't open, return to the paywall; decline recovery can instead redirect to the configured failure URL. If payment is unconfirmed, don't pay again until you know the outcome.
+- **Language and disclosures:** Paddle uses supported buyer languages. Helium renders **Sold by Paddle**, **Terms**, and **Privacy Policy** in the paywall footer, not necessarily inside the sheet.
+
+<Info>
+  For MCP configuration, call `get_paywall_editing_guide`. For safe sandbox testing, start with [Web checkout: Test](/web-checkout/overview#test).
+</Info>

@@ -159,7 +159,8 @@
                   "guides/paddle-onboarding-guide",
                   "guides/app2web-eu",
                   "guides/stripe-onboarding-guide",
-                  "guides/build-app2web-paywall"
+                  "guides/build-app2web-paywall",
+                  "guides/app2web-embedded-checkout"
                 ],
                 "expanded": true
               },

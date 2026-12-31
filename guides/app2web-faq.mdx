@@ -57,10 +57,12 @@ import App2WebEligibility from "/snippets/app2web-eligibility.mdx";
   <Accordion title="What will customers see in the web paywall?" id="checkout-appearance">
     We make the browser experience look as similar to your app as possible. Your hosted paywall opens in a browser, with `clickthrough.to` visible in the address bar. After checkout, users return to your app.
 
-    **Payment sheet:** we’ve optimized the payment sheet to keep checkout simple. Here’s what users will see:
+    **Apple Pay sheet:** here's what buyers see when they pay with Apple Pay:
 
-    - **Price:** we calculate it from the selected offer. Free trials show $0.00 due today in USD; paid trials show the initial charge.
+    - **Price:** we calculate it from the selected offer. For example, a free trial in USD shows $0.00 due today; a paid trial shows the initial charge.
     - **Names:** make both product and price names customer-facing. We recommend leaving dollar amounts out; checkout already shows the price. Paddle's Apple Pay title uses the product name.
+
+    For card payments and PayPal where available, see [Embedded checkout with Paddle](/guides/app2web-embedded-checkout).
   </Accordion>
 
   <Accordion title="What should my sales tax settings be?" id="sales-tax">

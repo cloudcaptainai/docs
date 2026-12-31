@@ -75,7 +75,9 @@ Choose your SDK, then enable checkout, identify your user, handle the return lin
     <Accordion title="Purchases before sign-in">
       If you must show the paywall before you have a user ID, enable `allowWebCheckoutWithoutUserId`.
 
-      **Using RevenueCat?** Leave this off. You already have an App User ID. Set both IDs before showing the paywall and again if the ID changes at sign-in.
+      **Using RevenueCat?** Leave this off. Before showing the paywall, set both IDs to RevenueCat's current App User ID, even if it's an anonymous App User ID (`$RCAnonymousID:...`).
+
+      After `Purchases.shared.logIn()` succeeds, run the same code again to use your custom App User ID.
 
       ```swift
       let id = Purchases.shared.appUserID
@@ -133,7 +135,9 @@ Choose your SDK, then enable checkout, identify your user, handle the return lin
     <Accordion title="Purchases before sign-in">
       If you must show the paywall before you have a user ID, call `setAllowWebCheckoutWithoutUserId(true)`.
 
-      **Using RevenueCat?** Leave this off. You already have an App User ID. Set both IDs before showing the paywall and again if the ID changes at sign-in.
+      **Using RevenueCat?** Leave this off. Before showing the paywall, set both IDs to RevenueCat's current App User ID, even if it's an anonymous App User ID (`$RCAnonymousID:...`).
+
+      After `Purchases.logIn()` succeeds, run the same code again to use your custom App User ID.
 
       ```tsx
       const id = await Purchases.getAppUserID();
@@ -219,7 +223,9 @@ Choose your SDK, then enable checkout, identify your user, handle the return lin
     <Accordion title="Purchases before sign-in">
       If you must show the paywall before you have a user ID, call `setAllowWebCheckoutWithoutUserId(true)`.
 
-      **Using RevenueCat?** Leave this off. You already have an App User ID. Set both IDs before showing the paywall and again if the ID changes at sign-in.
+      **Using RevenueCat?** Leave this off. Before showing the paywall, set both IDs to RevenueCat's current App User ID, even if it's an anonymous App User ID (`$RCAnonymousID:...`).
+
+      After `Purchases.logIn()` succeeds, run the same code again to use your custom App User ID.
 
       ```dart
       final id = await Purchases.appUserID;

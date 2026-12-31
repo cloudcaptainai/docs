@@ -73,15 +73,15 @@ Choose your SDK, then enable checkout, identify your user, handle the return lin
     **Set your user ID on Helium** before showing a paywall.
 
     <Accordion title="Purchases before sign-in">
-      **Using RevenueCat?** Keep `allowWebCheckoutWithoutUserId` off. Set both IDs before showing the paywall and again if the App User ID changes at sign-in.
+      If you must show the paywall before you have a user ID, enable `allowWebCheckoutWithoutUserId`.
+
+      **Using RevenueCat?** Leave this off. You already have an App User ID. Set both IDs before showing the paywall and again if the ID changes at sign-in.
 
       ```swift
       let id = Purchases.shared.appUserID
       Helium.identify.userId = id
       Helium.identify.revenueCatAppUserId = id
       ```
-
-      **Without RevenueCat**, enable `allowWebCheckoutWithoutUserId` only if you must set the user ID later.
     </Accordion>
 
     **Handle the return link.** Forward incoming links to `Helium.shared.handleURL(url)` from your `onOpenURL` / `application(_:open:)` handler.
@@ -131,15 +131,15 @@ Choose your SDK, then enable checkout, identify your user, handle the return lin
     **Set your user ID on Helium** before showing a paywall.
 
     <Accordion title="Purchases before sign-in">
-      **Using RevenueCat?** Don't call `setAllowWebCheckoutWithoutUserId(true)`. Set both IDs before showing the paywall and again if the App User ID changes at sign-in.
+      If you must show the paywall before you have a user ID, call `setAllowWebCheckoutWithoutUserId(true)`.
+
+      **Using RevenueCat?** Leave this off. You already have an App User ID. Set both IDs before showing the paywall and again if the ID changes at sign-in.
 
       ```tsx
       const id = await Purchases.getAppUserID();
       setCustomUserId(id);
       setRevenueCatAppUserId(id);
       ```
-
-      **Without RevenueCat**, call `setAllowWebCheckoutWithoutUserId(true)` only if you must set the user ID later.
     </Accordion>
 
     **Handle the return link.** Forward incoming links to `heliumHandleURL(url)` from your deep link handling:
@@ -217,15 +217,15 @@ Choose your SDK, then enable checkout, identify your user, handle the return lin
     **Set your user ID on Helium** before showing a paywall.
 
     <Accordion title="Purchases before sign-in">
-      **Using RevenueCat?** Don't call `setAllowWebCheckoutWithoutUserId(true)`. Set both IDs before showing the paywall and again if the App User ID changes at sign-in.
+      If you must show the paywall before you have a user ID, call `setAllowWebCheckoutWithoutUserId(true)`.
+
+      **Using RevenueCat?** Leave this off. You already have an App User ID. Set both IDs before showing the paywall and again if the ID changes at sign-in.
 
       ```dart
       final id = await Purchases.appUserID;
       await HeliumFlutter().overrideUserId(newUserId: id);
       HeliumFlutter().setRevenueCatAppUserId(id);
       ```
-
-      **Without RevenueCat**, call `setAllowWebCheckoutWithoutUserId(true)` only if you must set the user ID later.
     </Accordion>
 
     **Handle the return link.** Forward incoming links to `handleURL(url)`; Helium ignores unrelated URLs. If you don’t already handle deep links, add [app_links](https://pub.dev/packages/app_links) with `flutter pub add app_links`:

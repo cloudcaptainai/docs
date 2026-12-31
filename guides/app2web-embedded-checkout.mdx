@@ -13,7 +13,7 @@ Let buyers who can't or prefer not to use Apple Pay finish their purchase withou
 
 ## Before you start
 
-Use this guide if you manage a [hosted Paddle App2Web paywall](/guides/build-app2web-paywall#link-the-hosted-web-paywall). Your organization needs embedded checkout enabled. If you don't see **Checkout methods**, contact [Helium support](mailto:support@tryhelium.com).
+**Checkout methods** is available on every [hosted App2Web paywall](/guides/build-app2web-paywall#link-the-hosted-web-paywall) with Paddle products.
 
 ## Decide how buyers reach card or PayPal
 
@@ -64,7 +64,7 @@ Settings apply per paywall version. Use **Save and Publish**, or **Publish Draft
 ## Troubleshoot embedded checkout
 
 - **Buyers without Apple Pay never reach the web paywall:** Both **Paddle A2W Eligible** and **Paddle A2W Eligible (EU)** exclude devices without Apple Pay. Turning off [web billing issue detection](/guides/paddle-onboarding-guide#5-add-web-checkout-to-your-app) only helps iOS buyers who have Apple Pay on their device but no usable card in their browser.
-- **Missing Checkout methods:** On a hosted Paddle paywall, ask [Helium support](mailto:support@tryhelium.com) to enable embedded checkout.
+- **Missing Checkout methods:** The paywall isn't a hosted web paywall or has no Paddle products. Open the hosted web paywall in the editor and check that it includes at least one Paddle product.
 - **Missing secondary button:** The button is hidden in **Simulated purchase** mode. If it's missing in **Real purchase** mode, select **Apple Pay + Card/PayPal** and confirm the AI edit finished and was published. Selecting the checkout method doesn't add the button.
 - **Missing PayPal:** Enable it in **Paddle Dashboard → Checkout → Checkout settings**. Paddle shows it only for supported currencies.
 - **Primary button doesn't open the form:** **Simulated purchase** mode skips the embedded form. With **Card & PayPal only**, it shows a simulated success message instead. In **Real purchase** mode, automatic routing requires a matching Paddle transaction, a valid token for its environment, and any required buyer verification. With **Apple Pay + Card/PayPal**, automatic routing only handles Apple Pay unavailability and doesn't retry a failed primary card route for that offer. If Apple Pay is unavailable and checkout can't open automatically, buyers see the Apple Pay unavailable prompt. **Card & PayPal only** handles already-owned, denied, unsupported, and plan-change offers separately without opening the form.
